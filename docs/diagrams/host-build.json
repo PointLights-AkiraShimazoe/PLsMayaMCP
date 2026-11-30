@@ -1,0 +1,176 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "host_build_start から結果まで",
+  "quality_profile": "showcase",
+  "output": "docs/diagrams/host-build.html"
+ },
+ "lanes": [
+  {
+   "id": "server",
+   "label": "MCP サーバ"
+  },
+  {
+   "id": "host",
+   "label": "Windows（見張り役）"
+  },
+  {
+   "id": "refuse",
+   "label": "始めない",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "tools",
+  "config",
+  "gate",
+  "close",
+  "start",
+  "supervise",
+  "status"
+ ],
+ "nodes": [
+  {
+   "id": "tools",
+   "lane": "server",
+   "col": 0,
+   "type": "external",
+   "label": "host_build_start",
+   "sublabel": "名前・引数・session",
+   "width": 165
+  },
+  {
+   "id": "config",
+   "lane": "server",
+   "col": 1,
+   "type": "security",
+   "label": "一覧と引数の確認",
+   "sublabel": "設定ファイルだけ",
+   "width": 165
+  },
+  {
+   "id": "gate",
+   "lane": "server",
+   "col": 2,
+   "type": "security",
+   "label": "Maya の確認",
+   "sublabel": "人・使用権",
+   "width": 165
+  },
+  {
+   "id": "close",
+   "lane": "server",
+   "col": 3,
+   "type": "backend",
+   "label": "専用 Maya を閉じる",
+   "sublabel": "空き・自分の物",
+   "width": 165
+  },
+  {
+   "id": "start",
+   "lane": "server",
+   "col": 4,
+   "type": "backend",
+   "label": "job を返す",
+   "sublabel": "二重なら既存の job",
+   "width": 165
+  },
+  {
+   "id": "supervise",
+   "lane": "host",
+   "col": 4,
+   "type": "backend",
+   "label": "powershell を回す",
+   "sublabel": "出力をログへ",
+   "width": 165
+  },
+  {
+   "id": "status",
+   "lane": "server",
+   "col": 5,
+   "type": "messagebus",
+   "label": "host_build_status",
+   "sublabel": "状態・RESULT",
+   "width": 165
+  },
+  {
+   "id": "argv",
+   "lane": "refuse",
+   "col": 1,
+   "type": "security",
+   "label": "断る",
+   "sublabel": "無い名前・引数",
+   "width": 165
+  },
+  {
+   "id": "maya",
+   "lane": "refuse",
+   "col": 2,
+   "type": "security",
+   "label": "断る",
+   "sublabel": "人の Maya・他担当",
+   "width": 165
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "tools",
+   "to": "config"
+  },
+  {
+   "id": "e2",
+   "from": "config",
+   "to": "gate"
+  },
+  {
+   "id": "e3",
+   "from": "gate",
+   "to": "close"
+  },
+  {
+   "id": "e4",
+   "from": "close",
+   "to": "start"
+  },
+  {
+   "id": "e5",
+   "from": "start",
+   "to": "supervise"
+  },
+  {
+   "id": "e6",
+   "from": "supervise",
+   "to": "status"
+  },
+  {
+   "id": "e7",
+   "from": "config",
+   "to": "argv"
+  },
+  {
+   "id": "e8",
+   "from": "gate",
+   "to": "maya"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "待たない",
+   "items": [
+    "start はすぐ job を返す",
+    "status で終了コードと RESULT 行を読む"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "既存作業の保全",
+   "items": [
+    "人の Maya は閉じない",
+    "ほかの担当の専用 Maya があれば始めない"
+   ]
+  }
+ ]
+}

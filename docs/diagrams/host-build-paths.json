@@ -1,0 +1,69 @@
+{
+ "package": "PLsMayaMCP ホストビルド",
+ "root": "",
+ "copy_mode": "relative",
+ "editor": "vscode",
+ "files": [
+  "server/src/plsmaya_mcp/server.py",
+  "server/src/plsmaya_mcp/hostbuild.py",
+  "server/src/plsmaya_mcp/config.py",
+  "host_builds.example.json",
+  "tests/test_hostbuild.py"
+ ],
+ "nodes": {
+  "tools": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 1046,
+   "symbol": "host_build_list/start/status/stop"
+  },
+  "config": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 43,
+   "symbol": "def load_builds()"
+  },
+  "argv": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 66,
+   "symbol": "def build_argv()"
+  },
+  "gate": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 982,
+   "symbol": "def _host_build_gate()"
+  },
+  "close": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 1013,
+   "symbol": "def _close_for_build()"
+  },
+  "start": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 160,
+   "symbol": "def start_job()"
+  },
+  "supervise": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 252,
+   "symbol": "def supervise()"
+  },
+  "status": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 225,
+   "symbol": "def status()"
+  },
+  "logs": {
+   "file": "server/src/plsmaya_mcp/hostbuild.py",
+   "line": 34,
+   "symbol": "def log_dir()"
+  },
+  "maya": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 959,
+   "symbol": "def _maya_processes()"
+  },
+  "powershell": {
+   "file": "",
+   "symbol": "外部 (powershell.exe)"
+  }
+ }
+}

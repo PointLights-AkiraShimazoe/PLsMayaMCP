@@ -1,0 +1,16 @@
+# -*- coding: utf-8 -*-
+"""プラグイン例。使うときは拡張子を .py にリネームする。"""
+from maya import cmds
+
+from plsmcp_maya.registry import command
+
+
+@command(mutating=True)
+def pls_group_by_type(node_type="mesh", group_name="grp_meshes"):
+    """指定タイプのトランスフォームを1つのグループにまとめる(社内整理規約の例)。"""
+    shapes = cmds.ls(type=node_type, long=True) or []
+    xforms = sorted({cmds.listRelatives(s, parent=True, fullPath=True)[0] for s in shapes})
+    if not xforms:
+        return {"grouped": [], "group": None}
+    grp = cmds.group(xforms, name=group_name)
+    return {"group": cmds.ls(grp, long=True)[0], "grouped": xforms}

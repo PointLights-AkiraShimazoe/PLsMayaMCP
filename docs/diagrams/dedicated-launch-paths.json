@@ -1,0 +1,86 @@
+{
+ "package": "PLsMayaMCP 専用起動",
+ "root": "",
+ "copy_mode": "relative",
+ "editor": "vscode",
+ "files": [
+  "server/src/plsmaya_mcp/server.py",
+  "server/src/plsmaya_mcp/config.py",
+  "server/src/plsmaya_mcp/bridge.py",
+  "maya/scripts/plsmcp_maya/__init__.py",
+  "maya/scripts/plsmcp_maya/dedicated.py",
+  "tests/test_launch_environment.py",
+  "tests/test_sessions.py"
+ ],
+ "nodes": {
+  "request": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 225,
+   "symbol": "maya_launch / _launch"
+  },
+  "reserve": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 334,
+   "symbol": "_reserve_port"
+  },
+  "environment": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 660,
+   "symbol": "_user_env"
+  },
+  "prefs": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 403,
+   "symbol": "_prepare_app_dir"
+  },
+  "spawn": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 789,
+   "symbol": "_launch"
+  },
+  "abort": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 358,
+   "symbol": "_unreserve_port"
+  },
+  "ready": {
+   "file": "maya/scripts/plsmcp_maya/__init__.py",
+   "line": 109,
+   "symbol": "start"
+  },
+  "windows": {
+   "file": "",
+   "symbol": "外部 Windows Userenv API"
+  },
+  "harden": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 454,
+   "symbol": "_harden_prefs"
+  },
+  "force": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 576,
+   "symbol": "_force_quit（maya_quit_dedicated force=true）"
+  },
+  "cleanup": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 562,
+   "symbol": "_cleanup_session / _sweep_app_dirs"
+  },
+  "sweep": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 616,
+   "symbol": "_sweep_app_dirs"
+  },
+  "dedicated": {
+   "file": "maya/scripts/plsmcp_maya/dedicated.py",
+   "line": 45,
+   "symbol": "apply_safety / prefer_modules"
+  },
+  "gpu": {
+   "file": "server/src/plsmaya_mcp/server.py",
+   "line": 754,
+   "symbol": "_gpu_memory_env / _gpu_dedicated_mb"
+  }
+ }
+}

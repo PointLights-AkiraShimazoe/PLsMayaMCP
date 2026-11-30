@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Maya 専用起動と終了・片付け",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/dedicated-launch.html"
+  },
+  "lanes": [
+    {
+      "id": "server",
+      "label": "MCP サーバ"
+    },
+    {
+      "id": "host",
+      "label": "Windows と専用 Maya"
+    },
+    {
+      "id": "failure",
+      "label": "起動前の失敗",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "request",
+    "reserve",
+    "environment",
+    "prefs",
+    "harden",
+    "spawn",
+    "ready"
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "lane": "server",
+      "col": 0,
+      "type": "external",
+      "label": "maya_launch",
+      "sublabel": "版・module_paths",
+      "width": 165
+    },
+    {
+      "id": "reserve",
+      "lane": "server",
+      "col": 1,
+      "type": "security",
+      "label": "ポート予約",
+      "sublabel": "使用権の発行",
+      "width": 165
+    },
+    {
+      "id": "environment",
+      "lane": "host",
+      "col": 1,
+      "type": "backend",
+      "label": "標準環境の取得",
+      "sublabel": "環境＋GPU メモリ",
+      "width": 165
+    },
+    {
+      "id": "prefs",
+      "lane": "host",
+      "col": 2,
+      "type": "database",
+      "label": "専用設定のコピー",
+      "sublabel": "人の原本は保持",
+      "width": 165
+    },
+    {
+      "id": "harden",
+      "lane": "host",
+      "col": 3,
+      "type": "security",
+      "label": "安全確認を拒否に",
+      "sublabel": "確認画面で止めない",
+      "width": 165
+    },
+    {
+      "id": "spawn",
+      "lane": "host",
+      "col": 4,
+      "type": "backend",
+      "label": "Maya を起動",
+      "sublabel": "検証版を先に読む",
+      "width": 165
+    },
+    {
+      "id": "ready",
+      "lane": "server",
+      "col": 4,
+      "type": "messagebus",
+      "label": "接続確認",
+      "sublabel": "maya_ping と session",
+      "width": 165
+    },
+    {
+      "id": "abort",
+      "lane": "failure",
+      "col": 1,
+      "type": "security",
+      "label": "予約解除して終了",
+      "sublabel": "起動しない",
+      "width": 165
+    },
+    {
+      "id": "force",
+      "lane": "failure",
+      "col": 4,
+      "type": "security",
+      "label": "force 終了",
+      "sublabel": "プロセスごと終了",
+      "width": 165
+    },
+    {
+      "id": "cleanup",
+      "lane": "server",
+      "col": 5,
+      "type": "database",
+      "label": "写しの片付け",
+      "sublabel": "閉じた後・次の起動時",
+      "width": 165
+    }
+  ],
+  "edges": [
+    {
+      "id": "invoke",
+      "from": "request",
+      "to": "reserve"
+    },
+    {
+      "id": "restore",
+      "from": "reserve",
+      "to": "environment"
+    },
+    {
+      "id": "prepare",
+      "from": "environment",
+      "to": "prefs"
+    },
+    {
+      "id": "hardenEdge",
+      "from": "prefs",
+      "to": "harden"
+    },
+    {
+      "id": "create",
+      "from": "harden",
+      "to": "spawn"
+    },
+    {
+      "id": "verify",
+      "from": "spawn",
+      "to": "ready",
+      "label": "起動受付と接続成立を区別"
+    },
+    {
+      "id": "failure",
+      "from": "environment",
+      "to": "abort",
+      "label": "取得失敗",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "hang",
+      "from": "ready",
+      "to": "force",
+      "label": "応答なし",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "tidy",
+      "from": "ready",
+      "to": "cleanup",
+      "label": "閉じる"
+    },
+    {
+      "id": "tidyForce",
+      "from": "force",
+      "to": "cleanup"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "止まらない",
+      "items": [
+        "安全確認は有効のまま「確認」を「拒否」に",
+        "写しのフォルダと module_paths は信頼済み"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "既存作業の保全",
+      "items": [
+        "人のプリファレンスと人の Maya は変更しない",
+        "force は使用権の札を持つ担当だけ"
+      ]
+    }
+  ]
+}

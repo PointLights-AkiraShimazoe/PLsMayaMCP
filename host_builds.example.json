@@ -1,0 +1,15 @@
+{
+  "_readme": "PLsMayaMCP の host_build_* で回してよいビルドの一覧。host_builds.json にコピーして、自分のスクリプトに書き換えて使う（host_builds.json は git に入れない）。名前と引数は、ここに書いた物だけが通る。",
+  "builds": [
+    {
+      "name": "myPlugin",
+      "script": "C:\\path\\to\\myPlugin\\build.ps1",
+      "description": "例: プラグインを Maya 2024〜2027 向けにビルドする",
+      "args": {
+        "-Version": {"type": "choice", "choices": ["2024", "2025", "2026", "2027"]},
+        "-Clean": {"type": "switch"}
+      },
+      "timeout_minutes": 30
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {"title": "セットアップの構成（install.py と書き込み先）", "output": "docs/diagrams/setup-architecture.html", "quality_profile": "showcase"},
+  "components": [
+    {"id": "entry", "type": "external", "label": "setup.bat", "sublabel": "uv の用意・uv sync", "pos": [40, 300], "size": [220, 80]},
+    {"id": "main", "type": "backend", "label": "main()", "sublabel": "引数の解釈と進行", "pos": [360, 300], "size": [220, 80]},
+    {"id": "report", "type": "database", "label": "setup_report.txt", "sublabel": "Log.save() の出力", "pos": [360, 540], "size": [220, 80]},
+    {"id": "check_server", "type": "security", "label": "check_server()", "sublabel": "mcp の版・サーバ読み込み", "pos": [700, 40], "size": [280, 80]},
+    {"id": "setup_maya", "type": "backend", "label": "setup_maya()", "sublabel": "Maya 検出・モジュール定義", "pos": [700, 170], "size": [280, 80]},
+    {"id": "register_desktop", "type": "backend", "label": "register_desktop()", "sublabel": "既知の置き場所を全て確認", "pos": [700, 300], "size": [280, 80]},
+    {"id": "register_claude_code", "type": "external", "label": "register_claude_code()", "sublabel": "claude mcp add --scope user", "pos": [700, 430], "size": [280, 80]},
+    {"id": "register_codex", "type": "backend", "label": "register_codex()", "sublabel": "~/.codex/config.toml", "pos": [700, 560], "size": [280, 80]},
+    {"id": "restart_desktop", "type": "messagebus", "label": "restart_desktop()", "sublabel": "同意があれば再起動", "pos": [700, 690], "size": [280, 80]},
+    {"id": "venv", "type": "database", "label": "server/.venv", "sublabel": "plsmaya-mcp の実行ファイル", "pos": [1100, 40], "size": [280, 80]},
+    {"id": "maya_user", "type": "database", "label": "Maya ユーザーフォルダ", "sublabel": "modules と scripts", "pos": [1100, 170], "size": [280, 80]},
+    {"id": "desktop_cfg", "type": "database", "label": "claude_desktop_config.json", "sublabel": "mcpServers.plsmaya", "pos": [1100, 300], "size": [280, 80]}
+  ],
+  "connections": [
+    {"id": "launch", "from": "entry", "to": "main", "label": "python 起動"},
+    {"id": "c_server", "from": "main", "to": "check_server"},
+    {"id": "c_maya", "from": "main", "to": "setup_maya"},
+    {"id": "c_desktop", "from": "main", "to": "register_desktop", "label": "サーバ確認が OK"},
+    {"id": "c_code", "from": "main", "to": "register_claude_code"},
+    {"id": "c_codex", "from": "main", "to": "register_codex"},
+    {"id": "c_restart", "from": "main", "to": "restart_desktop"},
+    {"id": "c_report", "from": "main", "to": "report", "label": "結果を保存"},
+    {"id": "probe", "from": "check_server", "to": "venv", "label": "版確認・読み込み"},
+    {"id": "module", "from": "setup_maya", "to": "maya_user", "label": ".mod / userSetup.py"},
+    {"id": "config", "from": "register_desktop", "to": "desktop_cfg", "label": "控えを残して登録"}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "書き込むもの", "items": ["モジュール定義・クライアント設定・レポート", "書き換える前に .bak_日時 を残す"]},
+    {"dot": "rose", "title": "書き込まないもの", "items": ["Maya のプリファレンス・シーン", "読めない設定ファイル"]}
+  ]
+}

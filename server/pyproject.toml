@@ -1,0 +1,23 @@
+[project]
+name = "plsmaya-mcp"
+version = "0.1.0"
+description = "PLsMayaMCP - Autodesk Maya を MCP 経由で AI から操作するサーバ (Blender MCP 群の統合移植)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Akira Shimazoe" }]
+dependencies = [
+  # mcp 2.x は FastMCP を MCPServer に改名し mcp.server.fastmcp を削除したため、
+  # v1 系に固定する（2.x 対応は別途移植が必要）
+  "mcp>=1.12,<2",
+  "httpx>=0.27",
+]
+
+[project.scripts]
+plsmaya-mcp = "plsmaya_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/plsmaya_mcp"]

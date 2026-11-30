@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {"title": "セットアップの流れ（setup.bat / install.py）", "output": "docs/diagrams/setup.html", "quality_profile": "showcase"},
+  "lanes": [
+    {"id": "entry", "label": "入口"},
+    {"id": "prepare", "label": "確認と Maya"},
+    {"id": "clients", "label": "クライアント登録"},
+    {"id": "finish", "label": "反映"},
+    {"id": "failure", "label": "サーバ確認が NG の時", "variant": "exception"}
+  ],
+  "mainPath": ["entry", "main", "check_server", "setup_maya", "register_desktop", "register_claude_code", "register_codex", "restart_desktop"],
+  "nodes": [
+    {"id": "entry", "lane": "entry", "col": 0, "type": "external", "label": "setup.bat", "sublabel": "uv の用意と uv sync", "width": 176},
+    {"id": "main", "lane": "entry", "col": 1, "type": "backend", "label": "main()", "sublabel": "引数の解釈と進行", "width": 176},
+    {"id": "check_server", "lane": "prepare", "col": 1, "type": "security", "label": "check_server()", "sublabel": "mcp の版と読み込み", "width": 176},
+    {"id": "setup_maya", "lane": "prepare", "col": 2, "type": "backend", "label": "setup_maya()", "sublabel": "Maya 検出と .mod", "width": 176},
+    {"id": "register_desktop", "lane": "clients", "col": 2, "type": "database", "label": "register_desktop()", "sublabel": "Claude Desktop 設定", "width": 176},
+    {"id": "register_claude_code", "lane": "clients", "col": 3, "type": "external", "label": "register_claude_code()", "sublabel": "claude mcp add", "width": 176},
+    {"id": "register_codex", "lane": "clients", "col": 4, "type": "database", "label": "register_codex()", "sublabel": "config.toml を更新", "width": 176},
+    {"id": "restart_desktop", "lane": "finish", "col": 4, "type": "messagebus", "label": "restart_desktop()", "sublabel": "同意があれば再起動", "width": 176},
+    {"id": "skip", "lane": "failure", "col": 3, "type": "security", "label": "登録を省略", "sublabel": "NG を報告して終了", "width": 176}
+  ],
+  "edges": [
+    {"id": "launch", "from": "entry", "to": "main", "label": "python 起動"},
+    {"id": "probe", "from": "main", "to": "check_server"},
+    {"id": "maya", "from": "check_server", "to": "setup_maya", "label": "常に実行"},
+    {"id": "desktop", "from": "setup_maya", "to": "register_desktop", "label": "確認 OK"},
+    {"id": "code", "from": "register_desktop", "to": "register_claude_code"},
+    {"id": "codex", "from": "register_claude_code", "to": "register_codex"},
+    {"id": "restart", "from": "register_codex", "to": "restart_desktop", "label": "NG なし"},
+    {"id": "noreg", "from": "setup_maya", "to": "skip", "label": "確認 NG", "variant": "security", "role": "error"}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "どの PC でも同じ結果", "items": ["パスは install.py の場所から求める", "やり直しても同じ内容（控えを残してから書く）", "結果は setup_report.txt に残す（Log.save）"]},
+    {"dot": "rose", "title": "既存の設定を守る", "items": ["読めない設定ファイルは書き換えず NG で報告", "Claude Desktop の中から実行された時は再起動しない"]}
+  ]
+}

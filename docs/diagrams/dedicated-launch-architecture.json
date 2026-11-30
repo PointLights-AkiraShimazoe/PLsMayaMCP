@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Maya 専用起動・終了・片付けの構成",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/dedicated-launch-architecture.html"
+  },
+  "components": [
+    {
+      "id": "request",
+      "type": "external",
+      "label": "maya_launch()",
+      "sublabel": "担当名・使用時間・版・module_paths",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        240,
+        80
+      ]
+    },
+    {
+      "id": "spawn",
+      "type": "backend",
+      "label": "_launch()",
+      "sublabel": "環境・ポート・使用権を準備",
+      "pos": [
+        470,
+        60
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "ready",
+      "type": "messagebus",
+      "label": "専用 Maya リスナー",
+      "sublabel": "session 指定で操作",
+      "pos": [
+        920,
+        60
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "environment",
+      "type": "backend",
+      "label": "_user_env()",
+      "sublabel": "Windows 標準環境を復元",
+      "pos": [
+        470,
+        320
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "windows",
+      "type": "external",
+      "label": "CreateEnvironmentBlock",
+      "sublabel": "現在ユーザーのトークン",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "prefs",
+      "type": "database",
+      "label": "専用プリファレンス",
+      "sublabel": "_prepare_app_dir() の出力",
+      "pos": [
+        920,
+        320
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "harden",
+      "type": "security",
+      "label": "_harden_prefs()",
+      "sublabel": "安全確認→拒否・写しを信頼",
+      "pos": [
+        920,
+        580
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "dedicated",
+      "type": "security",
+      "label": "dedicated（Maya 側）",
+      "sublabel": "安全確認・検証版を固定",
+      "pos": [
+        1370,
+        60
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "force",
+      "type": "security",
+      "label": "_force_quit()",
+      "sublabel": "maya_quit_dedicated(force=true)",
+      "pos": [
+        40,
+        580
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "sweep",
+      "type": "database",
+      "label": "_sweep_app_dirs()",
+      "sublabel": "終わった Maya の写しを削除",
+      "pos": [
+        470,
+        580
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "gpu",
+      "type": "backend",
+      "label": "_gpu_memory_env()",
+      "sublabel": "GPU の専用メモリを Maya へ",
+      "pos": [
+        1370,
+        320
+      ],
+      "size": [
+        270,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "launch",
+      "from": "request",
+      "to": "spawn",
+      "label": "担当名・期限・版"
+    },
+    {
+      "id": "popen",
+      "from": "spawn",
+      "to": "ready",
+      "label": "Popen / 専用環境"
+    },
+    {
+      "id": "env",
+      "from": "spawn",
+      "to": "environment",
+      "label": "起動前に取得",
+      "labelDy": 90
+    },
+    {
+      "id": "native",
+      "from": "environment",
+      "to": "windows",
+      "label": "Windows API"
+    },
+    {
+      "id": "prepare",
+      "from": "ready",
+      "to": "prefs",
+      "label": "MAYA_APP_DIR",
+      "labelDy": 90
+    },
+    {
+      "id": "hardenWrite",
+      "from": "spawn",
+      "to": "harden",
+      "label": "userPrefs.mel に追記"
+    },
+    {
+      "id": "hardenPrefs",
+      "from": "harden",
+      "to": "prefs",
+      "label": "写しだけ"
+    },
+    {
+      "id": "apply",
+      "from": "ready",
+      "to": "dedicated",
+      "label": "start()"
+    },
+    {
+      "id": "kill",
+      "from": "force",
+      "to": "ready",
+      "label": "使用権を確かめて taskkill"
+    },
+    {
+      "id": "sweepLaunch",
+      "from": "spawn",
+      "to": "sweep",
+      "label": "起動のたび"
+    },
+    {
+      "id": "sweepForce",
+      "from": "force",
+      "to": "sweep",
+      "label": "閉じた後"
+    },
+    {
+      "id": "gpuEnv",
+      "from": "spawn",
+      "to": "gpu",
+      "label": "DXGI で測る"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "0.3.6 の追加",
+      "items": [
+        "確認画面で止まらない（確認→拒否）",
+        "force 終了と写しの自動片付け"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "既存作業の保全",
+      "items": [
+        "人の Maya とプリファレンスは変更しない",
+        "force は使用権の札を持つ担当だけ"
+      ]
+    }
+  ]
+}

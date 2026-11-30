@@ -1,0 +1,245 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "ホストでビルドを回す口の構成（0.3.8）",
+  "quality_profile": "showcase",
+  "output": "docs/diagrams/host-build-architecture.html"
+ },
+ "components": [
+  {
+   "id": "tools",
+   "type": "external",
+   "label": "host_build_*()",
+   "sublabel": "list・start・status・stop",
+   "pos": [
+    40,
+    60
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "config",
+   "type": "database",
+   "label": "load_builds()",
+   "sublabel": "host_builds.json の一覧だけ",
+   "pos": [
+    470,
+    60
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "argv",
+   "type": "security",
+   "label": "build_argv()",
+   "sublabel": "許した引数だけ",
+   "pos": [
+    920,
+    60
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "gate",
+   "type": "security",
+   "label": "_host_build_gate()",
+   "sublabel": "人の Maya・使用権を見る",
+   "pos": [
+    40,
+    320
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "close",
+   "type": "backend",
+   "label": "_close_for_build()",
+   "sublabel": "空き・自分の専用 Maya を閉じる",
+   "pos": [
+    470,
+    320
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "start",
+   "type": "backend",
+   "label": "start_job()",
+   "sublabel": "二重に走らせない",
+   "pos": [
+    920,
+    320
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "supervise",
+   "type": "backend",
+   "label": "supervise()",
+   "sublabel": "見張り役（python -m）",
+   "pos": [
+    1370,
+    320
+   ],
+   "size": [
+    270,
+    80
+   ]
+  },
+  {
+   "id": "powershell",
+   "type": "external",
+   "label": "powershell -File",
+   "sublabel": "窓なし・標準入力は空",
+   "pos": [
+    1370,
+    60
+   ],
+   "size": [
+    270,
+    80
+   ]
+  },
+  {
+   "id": "logs",
+   "type": "database",
+   "label": "_host_build_logs",
+   "sublabel": "ログ・job の JSON",
+   "pos": [
+    920,
+    580
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "status",
+   "type": "backend",
+   "label": "status()",
+   "sublabel": "状態・出力の終わり・RESULT",
+   "pos": [
+    470,
+    580
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": "maya",
+   "type": "external",
+   "label": "Maya のプロセス",
+   "sublabel": "tasklist・リスナーの ping",
+   "pos": [
+    40,
+    580
+   ],
+   "size": [
+    260,
+    80
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "c1",
+   "from": "tools",
+   "to": "config",
+   "label": "名前"
+  },
+  {
+   "id": "c2",
+   "from": "config",
+   "to": "argv",
+   "label": "定義"
+  },
+  {
+   "id": "c3",
+   "from": "tools",
+   "to": "gate",
+   "label": "start の前"
+  },
+  {
+   "id": "c4",
+   "from": "gate",
+   "to": "maya",
+   "label": "PID と使用権"
+  },
+  {
+   "id": "c5",
+   "from": "gate",
+   "to": "close",
+   "label": "閉じてよい物"
+  },
+  {
+   "id": "c6",
+   "from": "close",
+   "to": "start",
+   "label": "閉じた後"
+  },
+  {
+   "id": "c7",
+   "from": "start",
+   "to": "supervise",
+   "label": "job の JSON"
+  },
+  {
+   "id": "c8",
+   "from": "supervise",
+   "to": "powershell",
+   "label": "Popen"
+  },
+  {
+   "id": "c9",
+   "from": "supervise",
+   "to": "logs",
+   "label": "出力・終了コード"
+  },
+  {
+   "id": "c10",
+   "from": "status",
+   "to": "logs",
+   "label": "読む"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "0.3.8 の追加",
+   "items": [
+    "設定ファイルのスクリプトだけを回す",
+    "待たずに始めて状態を読む"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "既存作業の保全",
+   "items": [
+    "人の Maya が動いていれば始めない",
+    "ほかの担当の専用 Maya は閉じない"
+   ]
+  }
+ ]
+}

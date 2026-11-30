@@ -1,0 +1,409 @@
+<title>PLsMayaMCP 設計ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#eef1f4; --surface:#ffffff; --ink:#18212b; --ink-2:#4a5664; --line:#cfd6de;
+  --accent:#2b6a93; --accent-soft:#dbe8f1; --keep:#2f7d58; --keep-soft:#dcefe5;
+  --drop:#9a4b2f; --drop-soft:#f4e3dc; --code-bg:#e4e9ee;
+  --f-disp:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#151b21; --surface:#1d252d; --ink:#e3e8ed; --ink-2:#9eabb8; --line:#34404b;
+    --accent:#7cb4d8; --accent-soft:#223543; --keep:#7cc9a2; --keep-soft:#1e3329;
+    --drop:#e0a080; --drop-soft:#3a2820; --code-bg:#26303a;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151b21; --surface:#1d252d; --ink:#e3e8ed; --ink-2:#9eabb8; --line:#34404b;
+  --accent:#7cb4d8; --accent-soft:#223543; --keep:#7cc9a2; --keep-soft:#1e3329;
+  --drop:#e0a080; --drop-soft:#3a2820; --code-bg:#26303a;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.8 var(--f-body);margin:0;padding-inline:20px;padding-block:32px 80px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:56px}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0;line-height:1.35}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em}
+h2{font-size:24px;font-weight:700;display:flex;gap:12px;align-items:baseline}
+h2 .tag{font:600 11px/1 var(--f-mono);letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h3{font-size:17px;font-weight:700}
+p{margin:0;max-width:68ch}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:3px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:grid;gap:20px}
+.lede{color:var(--ink-2);max-width:72ch}
+.meta{font:12px/1.6 var(--f-mono);color:var(--ink-2);letter-spacing:.04em}
+
+/* 全体像マップ */
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.map a{background:var(--surface);padding:16px 16px 18px;text-decoration:none;color:var(--ink);display:grid;gap:8px;align-content:start}
+.map a:hover{background:var(--accent-soft)}
+.map b{font-family:var(--f-disp);font-size:16px}
+.map span{font-size:13px;color:var(--ink-2);line-height:1.6}
+@media (max-width:820px){.map{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.map{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--f-body)}
+.callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.callouts div{display:grid;gap:4px;padding-top:12px;border-top:2px solid var(--accent)}
+.callouts b{font-family:var(--f-disp);font-size:15px}
+.callouts p{font-size:14px;color:var(--ink-2)}
+@media (max-width:720px){.callouts{grid-template-columns:1fr}}
+
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font:600 12px/1.4 var(--f-disp);color:var(--ink-2);letter-spacing:.04em;background:var(--ground)}
+td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+td:first-child{white-space:nowrap}
+.lic{font:11px var(--f-mono);color:var(--ink-2)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.pill{font:600 11px/1 var(--f-mono);padding:4px 7px;border-radius:3px;white-space:nowrap}
+.keep{background:var(--keep-soft);color:var(--keep)}
+.drop{background:var(--drop-soft);color:var(--drop)}
+.src{grid-column:2;font-size:12px;color:var(--ink-2)}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.rule b{font-family:var(--f-disp);font-size:15px}
+.rule p{font-size:13.5px;color:var(--ink-2)}
+.rule .how{font-size:12.5px;color:var(--ink)}
+.rule .how::before{content:"本実装 → ";color:var(--accent);font-weight:700}
+
+.fb{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:760px){.fb{grid-template-columns:1fr}}
+.fb .panel{display:grid;gap:10px;align-content:start}
+.fb ul{margin:0;padding-left:1.1em;font-size:14px;display:grid;gap:6px}
+.fb .k{color:var(--ink-2);font-size:12.5px}
+.symptom{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.symptom div{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.symptom .h{background:var(--ground);font:600 12px var(--f-disp);color:var(--ink-2)}
+tr.maya td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.symptom div:nth-child(odd){border-right:1px solid var(--line)}
+pre{background:var(--code-bg);border-radius:6px;padding:14px 16px;overflow-x:auto;font:12.5px/1.65 var(--f-mono);margin:0}
+.note{font-size:13px;color:var(--ink-2)}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:14px}
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:12px">
+  <div class="meta">PLs-Tools / PLsMayaMCP v0.2.0 · 2026-09-12 更新 · 私用ノート</div>
+  <h1>PLsMayaMCP 設計ノート</h1>
+  <p class="lede">Blender 向け主要 MCP 6 実装と既存 Maya MCP 6 実装を調べ、競合しない機能を統合して Maya 用に作り直した記録。競合した設計判断は Maya 側実装を採った。先に地図、必要な箇所だけ下で読む。</p>
+</header>
+
+<nav class="map" aria-label="全体像">
+  <a href="#flow"><b>仕組み</b><span>AI→MCP→Maya の1往復<br>誰が何を担当するか<br>LLM は実行しない</span></a>
+  <a href="#research"><b>統合</b><span>調査した12実装<br>Maya優先で解決した競合<br>捨てたものと理由</span></a>
+  <a href="#impl"><b>実装</b><span>3層＋起動2経路<br>94コマンドの内訳<br>コード実行の3経路</span></a>
+  <a href="#cautions"><b>開発の注意</b><span>ツール設計<br>DCC特有の罠<br>セキュリティ</span></a>
+  <a href="#feedback"><b>フィードバック</b><span>どこのログを見るか<br>AIの挙動から読む<br>評価セット</span></a>
+</nav>
+
+<!-- ============================================================ 仕組み -->
+<section id="flow">
+  <h2><span class="tag">flow</span>AI → MCP → Maya の流れ</h2>
+  <p>要点は1つ。<b>LLM は Maya に一切触れない。</b>LLM は「このツールをこの引数で呼びたい」という JSON を書くだけで、実行はクライアント → MCPサーバ → Maya の順に人間側のプロセスが行う。結果が返るたびに LLM が読み直して次の一手を決める、というループを完了まで回す。</p>
+  <div class="panel scroll">
+    <svg viewBox="0 0 900 600" width="900" role="img" aria-label="AIクライアント、LLM、MCPサーバ、Mayaリスナー、Mayaメインスレッド間のメッセージの流れ">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/>
+        </marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+      <!-- loop band -->
+      <rect x="140" y="198" width="740" height="382" rx="6" fill="var(--accent-soft)" opacity=".55"/>
+      <text x="152" y="218" font-size="12" font-weight="700" fill="var(--accent)">ループ：完了するまで繰り返す</text>
+      <!-- lanes -->
+      <g font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink)">
+        <g><rect x="20" y="16" width="100" height="44" rx="4" fill="var(--surface)" stroke="var(--line)"/><text x="70" y="43">ユーザー</text></g>
+        <g><rect x="160" y="16" width="120" height="44" rx="4" fill="var(--surface)" stroke="var(--line)"/><text x="220" y="36">AIクライアント</text><text x="220" y="52" font-size="10.5" font-weight="400" fill="var(--ink-2)">Claude Desktop 等</text></g>
+        <g><rect x="315" y="16" width="110" height="44" rx="4" fill="var(--surface)" stroke="var(--line)"/><text x="370" y="36">LLM</text><text x="370" y="52" font-size="10.5" font-weight="400" fill="var(--ink-2)">判断するだけ</text></g>
+        <g><rect x="465" y="16" width="130" height="44" rx="4" fill="var(--surface)" stroke="var(--accent)"/><text x="530" y="36">MCPサーバ</text><text x="530" y="52" font-size="10.5" font-weight="400" fill="var(--ink-2)">plsmaya-mcp</text></g>
+        <g><rect x="630" y="16" width="120" height="44" rx="4" fill="var(--surface)" stroke="var(--accent)"/><text x="690" y="36">Mayaリスナー</text><text x="690" y="52" font-size="10.5" font-weight="400" fill="var(--ink-2)">受信スレッド</text></g>
+        <g><rect x="775" y="16" width="110" height="44" rx="4" fill="var(--surface)" stroke="var(--line)"/><text x="830" y="36">Maya本体</text><text x="830" y="52" font-size="10.5" font-weight="400" fill="var(--ink-2)">メインスレッド</text></g>
+      </g>
+      <g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 4">
+        <line x1="70" y1="60" x2="70" y2="590"/><line x1="220" y1="60" x2="220" y2="590"/>
+        <line x1="370" y1="60" x2="370" y2="590"/><line x1="530" y1="60" x2="530" y2="590"/>
+        <line x1="690" y1="60" x2="690" y2="590"/><line x1="830" y1="60" x2="830" y2="590"/>
+      </g>
+      <g font-size="12" fill="var(--ink)" text-anchor="middle">
+        <!-- startup -->
+        <line x1="220" y1="100" x2="526" y2="100" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="375" y="92">起動・initialize（stdio）</text>
+        <line x1="530" y1="140" x2="224" y2="140" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+        <text x="375" y="132">ツール一覧（名前・説明・引数の型）</text>
+        <text x="375" y="160" font-size="11" fill="var(--ink-2)">→ これが LLM への「取扱説明書」になる</text>
+        <!-- request -->
+        <line x1="70" y1="190" x2="216" y2="190" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="145" y="182">依頼文</text>
+        <line x1="220" y1="256" x2="366" y2="256" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="295" y="248">会話＋ツール一覧</text>
+        <line x1="370" y1="300" x2="224" y2="300" stroke="var(--accent)" stroke-width="2" marker-end="url(#ahr)"/>
+        <text x="295" y="292" fill="var(--accent)" font-weight="700">tool_use（JSON）</text>
+        <text x="295" y="316" font-size="11" fill="var(--ink-2)">承認UIはここで出る</text>
+        <line x1="220" y1="344" x2="526" y2="344" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="375" y="336">tools/call（JSON-RPC）</text>
+        <line x1="530" y1="384" x2="686" y2="384" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="610" y="376">TCP 127.0.0.1:7890</text>
+        <line x1="690" y1="424" x2="826" y2="424" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="760" y="416">メインへ委譲</text>
+        <text x="760" y="442" font-size="11" fill="var(--ink-2)">Undo 1チャンクで実行</text>
+        <line x1="830" y1="472" x2="534" y2="472" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+        <text x="682" y="464">結果 or エラー＋hint</text>
+        <line x1="530" y1="512" x2="224" y2="512" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+        <text x="375" y="504">tool_result</text>
+        <line x1="220" y1="552" x2="366" y2="552" stroke="var(--accent)" stroke-width="2" marker-end="url(#ahr)"/>
+        <text x="295" y="544" fill="var(--accent)" font-weight="700">結果を読んで次の手</text>
+      </g>
+    </svg>
+  </div>
+  <p class="note">maya_ping だけはメインスレッドを経由せず受信スレッドが即答する。Maya が重い処理中でも「生きているが busy」と判別できる。</p>
+  <div class="callouts">
+    <div><b>クライアント（ホスト）</b><p>MCPサーバを子プロセスとして起動し、ツール一覧を LLM に渡す。LLM の tool_use を受けて実際に呼ぶ。承認ダイアログもここ。</p></div>
+    <div><b>MCPサーバ</b><p>「ツールの取扱説明書」と「翻訳係」。引数の型検証、パス制限、コード検査、タイムアウト管理を担当。Maya の中身は知らない。</p></div>
+    <div><b>Maya側リスナー</b><p>Maya 内の TCP 待受。cmds はメインスレッドでしか安全に動かないので、受けた要求を executeInMainThreadWithResult で本体へ渡す。</p></div>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <h3>1往復の実物（node_create の例）</h3>
+<pre>① LLM の出力            {"type":"tool_use","name":"node_create","input":{"kind":"cube","translate":[0,1,0]}}
+② クライアント→サーバ   {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"node_create","arguments":{...}}}
+③ サーバ→Maya (TCP)     [4byte長] {"id":12,"method":"node_create","params":{...},"deadline":1789123456.2}
+④ Maya→サーバ           {"id":12,"ok":true,"result":{"node":"|pCube1","shape":"pCubeShape1","type":"transform"},"elapsed_ms":8}
+⑤ サーバ→クライアント   {"result":{"content":[{"type":"text","text":"{...}"}],"structuredContent":{...},"isError":false}}
+⑥ LLM                   結果を読み、次に assert_checks を呼ぶと決める</pre>
+    <p class="note">失敗時は ④ が <code>"ok":false</code> と <code>type / message / hint / rolled_back</code> を返し、⑤ は <code>isError:true</code>。LLM はこの hint を読んで自己修正する。</p>
+  </div>
+</section>
+
+<!-- ============================================================ 統合 -->
+<section id="research">
+  <h2><span class="tag">research</span>調べた実装</h2>
+  <p>全て「Blender/Maya 内のアドオンが localhost TCP で待ち、外部 MCP サーバが stdio で AI と話す」3層構成で共通。違いは<b>ツールの粒度</b>と<b>安全設計</b>に出る。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>実装</th><th>ツール数</th><th>コード実行</th><th>持ち込んだ考え方</th><th>ライセンス</th></tr></thead>
+    <tbody>
+      <tr><td>Blender Lab 公式 <span class="lic">(blender_mcp)</span></td><td class="n">22+</td><td>既定ON・無防備（VM推奨と明記）</td><td>欠損ファイル／リンク解析、API ドキュメント同梱で推測を減らす</td><td class="lic">—</td></tr>
+      <tr><td>ahujasid/blender-mcp</td><td class="n">約20</td><td>既定ON・SAFE_MODE任意</td><td>PolyHaven・Sketchfab・Rodin 連携、Zip Slip 対策</td><td class="lic">MIT</td></tr>
+      <tr><td>PatrykIti/blender-ai-mcp</td><td class="n">約40公開</td><td>使わせない設計</td><td>計測・アサーション・スナップショット差分（数値を真実とする層）、プロファイルで公開数を絞る</td><td class="lic">Apache-2.0</td></tr>
+      <tr><td>6xvl/blender-mcp</td><td class="n">約270</td><td>—</td><td>ハング検知・強制リカバリ</td><td class="lic">MIT</td></tr>
+      <tr><td>RFingAdam/mcp-blender</td><td class="n">218</td><td>—</td><td>メインスレッド委譲（timers）、全工程カバー、バージョン差吸収</td><td class="lic">AGPL-3.0</td></tr>
+      <tr><td>djeada/blender-mcp-server</td><td class="n">27</td><td>ホワイトリスト＋危険モジュール遮断</td><td>変更前の自動Undo、名前空間で整理、ファイルI/Oのディレクトリ制限</td><td class="lic">MIT</td></tr>
+      <tr class="maya"><td>GG_MayaMCP <span class="lic">Maya</span></td><td class="n">71</td><td>既定OFF・環境変数で解禁＋承認済みスクリプトのみ実行</td><td>型付きツール、elicitation で未保存確認、生トレースバックを返さない、localhost 限定</td><td class="lic">MIT</td></tr>
+      <tr class="maya"><td>PatrickPalmer/MayaMCP <span class="lic">Maya</span></td><td class="n">14</td><td>commandPort経由</td><td>Maya に何もインストールしない(commandPort ブートストラップ)、フォルダに置くだけでツールが増える</td><td class="lic">MIT</td></tr>
+      <tr class="maya"><td>chadrik/maya-mcp-server <span class="lic">Maya</span></td><td class="n">4</td><td>write_module＋execute_code</td><td>複数 Maya セッション管理、commandPort 自動探索、出力ストリームを resource で公開</td><td class="lic">MIT</td></tr>
+      <tr class="maya"><td>abrahamADSK/maya-mcp <span class="lic">Maya</span></td><td class="n">16</td><td>危険パターン14種を検出</td><td>RAG でドキュメント検索、成功コードの自己学習</td><td class="lic">MIT</td></tr>
+      <tr class="maya"><td>dcc-mcp/dcc-mcp-maya <span class="lic">Maya</span></td><td class="n">段階読込</td><td>—</td><td>スキルの遅延ロード、スレッドアフィニティ宣言(main/any)、safe session(自動保存停止・モーダル抑制)、readiness probe</td><td class="lic">MIT</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">phuhao00/MayaMCP は PatrickPalmer 版の派生。ライセンス上、コードは流用せず設計のみ参照（AGPL の RFingAdam を含むため）。<br>
+  Maya 実装に共通する主張は「任意コード生成ではなく型付きツール」「Maya にプラグインを入れない」「ローカル限定」。GG_MayaMCP の作者は「AI は自律エージェントではなくデバッグの相棒として使うのが現実的」と明言している。</p>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <h3>競合した設計判断（Maya 側を採用）</h3>
+    <div class="symptom" role="table">
+      <div class="h" role="columnheader">論点 — Blender 側の作法</div><div class="h" role="columnheader">採用した Maya 側の作法</div>
+      <div>アドオンを入れて常駐させる</div><div>commandPort から起動を注入。インストール無しでも動く（両対応）</div>
+      <div>任意コード実行が主役（公式・ahujasid は既定ON）</div><div>型付きツールが主役。コードは「承認済み .py の実行」→「ファイルに保存してから実行」→「その場限り exec」の順</div>
+      <div>エラーはトレースバックをそのまま返す</div><div>生トレースバックは返さない（発生位置1行＋hint のみ、PLSMCP_DEBUG で全文）</div>
+      <div>破壊的操作は force フラグの再送で通す</div><div>MCP elicitation で対話的に確認。非対応クライアントでは停止</div>
+      <div>1 Blender = 1 サーバ</div><div>ポート走査で複数 Maya を検出し、対象を切り替える</div>
+      <div>ツール名は実装ごとにバラバラ</div><div>GG_MayaMCP の <code>scene.info</code> 形式も選べる（既定は Claude Desktop 互換の <code>scene_info</code>）</div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="panel" style="display:grid;gap:14px;align-content:start">
+      <h3>採用（統合したもの）</h3>
+      <ul class="list">
+        <li><span class="pill keep">採用</span>型付き専用ツールを主、任意コードは逃げ道<span class="src">djeada / GG / PatrykIti</span></li>
+        <li><span class="pill keep">採用</span>1呼び出し＝1 Undo、失敗時は自動巻き戻し<span class="src">djeada の自動Undo を原子化まで拡張</span></li>
+        <li><span class="pill keep">採用</span>スナップショット差分・計測・assert_checks<span class="src">PatrykIti</span></li>
+        <li><span class="pill keep">採用</span>ビューポート画像を返す<span class="src">公式 / PatrykIti / RFingAdam</span></li>
+        <li><span class="pill keep">採用</span>欠損ファイル一覧<span class="src">公式 Blender Lab</span></li>
+        <li><span class="pill keep">採用</span>ハング検知（busy 判別）＋期限切れ破棄<span class="src">6xvl を発展</span></li>
+        <li><span class="pill keep">採用</span>メインスレッド委譲<span class="src">RFingAdam（timers → executeInMainThreadWithResult）</span></li>
+        <li><span class="pill keep">採用</span>未保存ガード・上書き拒否・localhost 限定<span class="src">GG_MayaMCP</span></li>
+        <li><span class="pill keep">採用</span>コマンドヘルプ参照でハルシネーション抑制<span class="src">公式のドキュメント同梱を軽量化</span></li>
+        <li><span class="pill keep">採用</span>公開ツール数のプロファイル切替<span class="src">PatrykIti</span></li>
+        <li><span class="pill keep">既定オフ</span>PolyHaven / Sketchfab / Rodin<span class="src">ahujasid（ダウンロードはサーバ側で実行）</span></li>
+      </ul>
+      <h3 style="margin-top:6px">Maya 実装から追加で取り込んだもの</h3>
+      <ul class="list">
+        <li><span class="pill keep">採用</span>commandPort ブートストラップ（無インストール起動）<span class="src">PatrickPalmer / chadrik</span></li>
+        <li><span class="pill keep">採用</span>複数 Maya のセッション探索と切替<span class="src">chadrik</span></li>
+        <li><span class="pill keep">採用</span>スクリプトエディタ出力の取り込み（AIが警告/エラーを読める）<span class="src">chadrik の出力ストリーム</span></li>
+        <li><span class="pill keep">採用</span>承認済みスクリプト実行 ＋ write_module<span class="src">GG_MayaMCP ＋ chadrik</span></li>
+        <li><span class="pill keep">採用</span>plugins/ に置くだけでコマンドが増える（maya_call で呼ぶ）<span class="src">PatrickPalmer</span></li>
+        <li><span class="pill keep">採用</span>elicitation による未保存確認 / 生トレースバック非返却<span class="src">GG_MayaMCP</span></li>
+        <li><span class="pill keep">採用</span>Maya 固有の危険パターン検出（無差別 delete・undo 無効化ほか）<span class="src">abrahamADSK</span></li>
+        <li><span class="pill keep">採用</span>スレッドアフィニティ宣言 / safe session（自動保存停止）<span class="src">dcc-mcp-maya</span></li>
+        <li><span class="pill keep">採用</span>リファレンス・名前空間・NURBSカーブのツール<span class="src">GG_MayaMCP の family 構成＋Maya実務</span></li>
+      </ul>
+    </div>
+    <div class="panel" style="display:grid;gap:14px;align-content:start">
+      <h3>不採用・保留</h3>
+      <ul class="list">
+        <li><span class="pill drop">不採用</span>起動時の強制自動アップデート<span class="src">6xvl。無断のコード差し替えはスタジオ運用と衝突</span></li>
+        <li><span class="pill drop">不採用</span>テレメトリ既定ON<span class="src">ahujasid。案件データの外部送信リスク</span></li>
+        <li><span class="pill drop">不採用</span>コード実行の既定ON<span class="src">公式 / ahujasid。GG・djeada 側の方針を採用して衝突解消</span></li>
+        <li><span class="pill drop">不採用</span>非同期ジョブ実行<span class="src">djeada。cmds はメイン1本で並列の実益なし→busy 検知で代替</span></li>
+        <li><span class="pill drop">保留</span>ゴールルータ・マクロモデリング<span class="src">PatrykIti。Blender のモデリング文脈依存。計測層のみ移植</span></li>
+        <li><span class="pill drop">保留</span>レンダリング静止画<span class="src">レンダラ依存＋長時間ブロック。バッチレンダ側の仕事</span></li>
+        <li><span class="pill drop">保留</span>RAG 自己学習<span class="src">abrahamADSK。コマンド名検索(maya_search_commands)で当面代替</span></li>
+        <li><span class="pill drop">保留</span>スキルの段階ロード<span class="src">dcc-mcp-maya。プロファイル＋maya_call で当面代替</span></li>
+        <li><span class="pill drop">保留</span>長時間処理のキャンセル<span class="src">dcc-mcp-maya。Maya 側の協調キャンセルが要る</span></li>
+        <li><span class="pill drop">保留</span>Hunyuan3D / Meshy / Tripo / PolyPizza<span class="src">Rodin と同型。必要時に external.py へ追加</span></li>
+        <li><span class="pill drop">対象外</span>MSFS 専用ツール<span class="src">RFingAdam。領域外</span></li>
+      </ul>
+      <p class="note">命名の衝突（<code>create_object</code> / <code>blender_object_create</code> / <code>scene.info</code>）は <code>カテゴリ_動詞</code> の snake_case に統一。Claude Desktop はドット入りのツール名を扱えないため。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 実装 -->
+<section id="impl">
+  <h2><span class="tag">build</span>できたもの</h2>
+<pre>PLsMayaMCP/
+├─ maya/PLsMayaMCP.mod                 Maya モジュール定義（入れなくても commandPort で起動可）
+├─ maya/scripts/plsmcp_maya/
+│   ├─ listener.py                      TCP 待受・ping 即答・メイン委譲・thread="any" 即答
+│   ├─ registry.py                      登録/引数検査/Undo チャンク/巻き戻し/期限切れ破棄
+│   ├─ outputs.py                       スクリプトエディタ出力のリングバッファ
+│   ├─ util.py  errors.py               候補つき NodeNotFound、ページング
+│   ├─ plugins/                         ★置くだけでコマンドが増える（スタジオ固有）
+│   └─ handlers/  system scene nodes attrs mesh material anim rig curve refs viewport verify history script
+├─ server/src/plsmaya_mcp/
+│   ├─ server.py                        FastMCP。@forward で同名コマンドへ転送・elicitation
+│   ├─ bridge.py                        再接続・タイムアウト診断・commandPort ブートストラップ・セッション探索
+│   ├─ safety.py                        AST 検査（Maya 固有パターン含む）・パス制限
+│   └─ external.py                      PolyHaven / Sketchfab / Rodin
+└─ tests/                               モック Maya 結合テスト 21 件（全通過）</pre>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>グループ</th><th>数</th><th>プロファイル</th><th>中身</th></tr></thead>
+    <tbody>
+      <tr><td>system</td><td class="n">14</td><td>core</td><td>ping・ブートストラップ・セッション切替・環境・コマンド検索/ヘルプ・動的コマンド呼び出し・出力ログ・safe session</td></tr>
+      <tr><td>scene</td><td class="n">11</td><td>core</td><td>情報・一覧・階層・新規/開く/保存・入出力（FBX/OBJ/ABC/USD）・欠損・スナップショット差分</td></tr>
+      <tr><td>nodes</td><td class="n">12</td><td>core</td><td>作成・削除・複製・親子・トランスフォーム・選択</td></tr>
+      <tr><td>attrs</td><td class="n">7</td><td>core</td><td>一覧・取得・設定（型自動変換）・追加・接続</td></tr>
+      <tr><td>viewport / verify / history</td><td class="n">9</td><td>core</td><td>画像キャプチャ・フレーミング・カメラ／計測・アサーション／Undo</td></tr>
+      <tr><td>mesh</td><td class="n">11</td><td>standard</td><td>検品・押し出し・ベベル・ブーリアン・リダクション・自動UV など</td></tr>
+      <tr><td>material</td><td class="n">6</td><td>standard</td><td>standardSurface / openPBR / lambert、テクスチャ接続、HDRI</td></tr>
+      <tr><td>anim</td><td class="n">7</td><td>standard</td><td>キー・範囲/fps・接線・ベイク</td></tr>
+      <tr><td>refs</td><td class="n">5</td><td>standard</td><td>リファレンス一覧/読込/アンロード/差し替え・名前空間</td></tr>
+      <tr><td>scripts</td><td class="n">3</td><td>常時</td><td>承認済みスクリプトの一覧・実行・許可状態</td></tr>
+      <tr><td>rig / curve</td><td class="n">7 + 2</td><td>full</td><td>ジョイント・IK・コンストレイント・スキン・デフォーマ／コントローラカーブ</td></tr>
+      <tr><td>script / external</td><td class="n">3 + 7</td><td>opt-in</td><td>write_module・任意コード（二重ゲート）／外部アセット・AI生成</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">公開数: core 56 / standard 85 / full 94（+ opt-in 10）。Maya 側コマンドは 94。実機 Maya では未検証。まず README 末尾の6項目を確認する。</p>
+  <div class="callouts">
+    <div><b>起動は2経路</b><p>モジュールを入れて常駐させるか、Maya で commandPort を開けておくだけにするか。後者は AI が maya_bootstrap を呼んだ時点で立ち上がる。</p></div>
+    <div><b>コード実行は3経路</b><p>承認済み .py の実行（既定で可）→ AI が書いたコードをファイルに保存してから実行 → その場限りの exec（最終手段）。</p></div>
+    <div><b>拡張はフォルダに置くだけ</b><p>plugins/ に @command 付き関数を置くと maya_list_commands に現れ、maya_call から呼べる。サーバ側の改修は不要。</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 注意 -->
+<section id="cautions">
+  <h2><span class="tag">cautions</span>MCP 開発の注意点</h2>
+  <div class="rules">
+    <div class="rule"><b>ツール説明はプロンプトそのもの</b><p>LLM は名前・説明・引数スキーマだけを見て選ぶ。曖昧な説明は誤選択と引数の捏造を招く。選択肢は enum（Literal）で閉じる。</p><p class="how">全引数に型、選択肢は Literal、例を説明文に</p></div>
+    <div class="rule"><b>ツールは多すぎると弱くなる</b><p>一覧は毎回コンテキストに載る。数十を超えると選択精度が落ち、トークンも食う。</p><p class="how">PLSMCP_PROFILE で 44 / 68 / 75 を切替</p></div>
+    <div class="rule"><b>結果サイズを制限する</b><p>ls の全件や全頂点ウェイトを返すと一撃でコンテキストが埋まる。</p><p class="how">limit/offset と truncated を必ず返す</p></div>
+    <div class="rule"><b>エラーは次の一手を書く</b><p>AI は画面を見られない。エラー文が唯一の手がかり。「失敗しました」では同じ失敗を繰り返す。</p><p class="how">hint・近い名前の候補・受け付ける引数一覧を返す</p></div>
+    <div class="rule"><b>stdio で stdout に print しない</b><p>stdout は JSON-RPC の通り道。1行の print でプロトコルが壊れ、原因不明の切断になる。ログは stderr へ。</p><p class="how">サーバ側は print 不使用、Maya 側は別プロセス</p></div>
+    <div class="rule"><b>DCC はメインスレッド専用</b><p>別スレッドから cmds を叩くと不定期クラッシュ。受信スレッドと実行スレッドを分ける。</p><p class="how">executeInMainThreadWithResult に集約</p></div>
+    <div class="rule"><b>タイムアウト後の遅延実行</b><p>サーバが諦めた後に Maya の待ち行列で実行されると、AI が再試行した分と二重に操作が走る。</p><p class="how">deadline を送り、期限切れは Maya 側で破棄</p></div>
+    <div class="rule"><b>原子性と Undo</b><p>途中で失敗した操作がシーンに半端な状態を残すと、以降の判断が全部ずれる。</p><p class="how">1呼び出し＝1チャンク、失敗時は自チャンクのみ巻き戻し</p></div>
+    <div class="rule"><b>アノテーションを正しく付ける</b><p>readOnly / destructive / idempotent はクライアントの承認UIや自動許可の判断材料になる。</p><p class="how">全ツールに付与（テストで強制）</p></div>
+    <div class="rule"><b>ツール結果もプロンプト注入の経路</b><p>ノード名・属性文字列・外部アセットの説明文に AI 向けの命令が仕込まれ得る。結果は「データ」であり指示ではない。</p><p class="how">外部連携は既定オフ、社外秘の外部送信禁止を明記</p></div>
+    <div class="rule"><b>任意コード実行は減速帯でしかない</b><p>AST 検査は事故防止であって防御壁ではない。守るべきデータのある環境では有効化しない。</p><p class="how">サーバ＋Maya の二重ゲート、既定オフ</p></div>
+    <div class="rule"><b>逃げ道は「ファイルに残る」形にする</b><p>その場限りの exec は差分も再利用も残らない。同じ操作を繰り返すなら、承認済みスクリプトに昇格させる。</p><p class="how">script_write_module → script_run_approved</p></div>
+    <div class="rule"><b>AI に Maya の画面は見えない</b><p>ユーザーの手作業や他ツールが出した警告・エラーは、明示的に取り込まないと AI から永久に見えない。</p><p class="how">出力コールバックを常時録り、maya_recent_output で読ませる</p></div>
+    <div class="rule"><b>モーダルダイアログと自動保存</b><p>Maya がダイアログを出すと応答は永久に返らない。自動保存が走ってもタイムアウトする。</p><p class="how">safe session で自動保存停止＋Undo 強制有効化</p></div>
+    <div class="rule"><b>仕様は動いている</b><p>2026-07-28 版でセッション廃止（ステートレス化）、入力要求の MRTR 化、長時間処理は tasks 拡張へ、Sampling/Roots/Logging は非推奨。ローカル stdio 用途への影響は小さい。</p><p class="how">SDK 追従は mcp パッケージ更新で吸収</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ フィードバック -->
+<section id="feedback">
+  <h2><span class="tag">feedback</span>フィードバックの見方</h2>
+  <p>見る場所は4つ。<b>通信が通っているか</b>はログ、<b>ツール設計が良いか</b>は AI の挙動、<b>改善したか</b>は数字と評価セットで判断する。</p>
+  <div class="fb">
+    <div class="panel">
+      <h3>ログ（通っているか）</h3>
+      <ul>
+        <li>MCP Inspector で単体呼び出し <span class="k">— AI を挟まずツールだけ検証</span></li>
+        <li>Claude Desktop のログ <span class="k">— %APPDATA%\Claude\logs\mcp-server-plsmaya.log</span></li>
+        <li>Maya Script Editor <span class="k">— listening 表示、Maya 側例外</span></li>
+        <li>maya_ping の busy / busy_seconds <span class="k">— 固まりか処理中かの切り分け</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>数字（改善したか）</h3>
+      <ul>
+        <li>1タスクあたりのツール呼び出し回数 <span class="k">— 多い＝迷っている</span></li>
+        <li>isError の割合と、同じエラーの連続回数</li>
+        <li>1結果あたりの文字数 <span class="k">— 大きい結果はページング不足</span></li>
+        <li>script_exec の使用率 <span class="k">— 専用ツール不足の指標</span></li>
+      </ul>
+    </div>
+  </div>
+  <h3>AI の挙動 → 直す場所</h3>
+  <div class="symptom" role="table">
+    <div class="h" role="columnheader">見えた症状</div><div class="h" role="columnheader">直す場所</div>
+    <div>違うツールを選ぶ／似たツールで迷う</div><div>ツール名と説明文。似たものは統合か使い分けを説明に書く</div>
+    <div>存在しない引数・フラグを作る</div><div>スキーマを Literal で閉じる。maya_command_help を案内</div>
+    <div>同じエラーを何度も繰り返す</div><div>エラーの hint が不十分。候補や正しい形式を返す</div>
+    <div>script_exec ばかり使う</div><div>その用途の専用ツールを追加する（最有力の改善シグナル）</div>
+    <div>検証せずに「できました」</div><div>server instructions と maya_task プロンプト。assert_checks を必須化</div>
+    <div>途中で文脈を失う・遅い</div><div>結果サイズ。limit の既定値を下げ、要約を返す</div>
+    <div>確認なしで削除・上書きする</div><div>destructive アノテーションとガード（force フラグ／elicitation）</div>
+    <div>同じ手順を毎回コードで書き直す</div><div>承認済みスクリプトに昇格させる（script_write_module → 実行）</div>
+    <div>社内ツールの操作を代替できない</div><div>plugins/ にコマンドを追加する。サーバ改修は不要</div>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <h3>評価セット（回帰テスト）</h3>
+    <p>定型タスクを10本ほど用意し、assert_checks で自動採点する。ツール説明を直すたびに流し、通過数・呼び出し回数・エラー数を比べる。</p>
+<pre>例) 「高さ2の箱を地面に接地させ、原点から x=5 に置いて」
+checks = [{"type":"bbox_size","node":"box","value":[1,2,1],"tol":0.01},
+          {"type":"bbox_min_y_gte","node":"box","value":0},
+          {"type":"attr_equals","node":"box","attr":"translateX","value":5}]</pre>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <h3>実機で最初に確かめる順番</h3>
+    <ol class="steps">
+      <li>maya_ping → maya_info → node_create → viewport_capture が通る</li>
+      <li>存在しない parent を指定した node_create の後、キューブが残っていない（巻き戻し確認）</li>
+      <li>重いシーン読込中に maya_ping が busy: true を返す</li>
+      <li>Maya 2027 で openPBRSurface / u3dUnfold / mayaUSDImport の引数が通る</li>
+      <li>commandPort を開けた状態で maya_bootstrap がリスナーを起動できる</li>
+      <li>maya_recent_output に Maya の warning / error が実際に流れてくる</li>
+    </ol>
+    <p class="note">2 は <code>undoInfo -q -undoName</code> がチャンク名を返すかに依存。返さなければ巻き戻しは安全側でスキップされ、エラーの rolled_back が false になる。</p>
+  </div>
+</section>
+
+<footer class="meta">出典: github.com/PatrickPalmer/MayaMCP · github.com/chadrik/maya-mcp-server · github.com/dcc-mcp/dcc-mcp-maya · gimbalgoats.com/blog/what-is-maya-mcp · projects.blender.org/lab/blender_mcp · github.com/ahujasid/blender-mcp · github.com/PatrykIti/blender-ai-mcp · github.com/6xvl/blender-mcp · github.com/RFingAdam/mcp-blender · github.com/djeada/blender-mcp-server · github.com/GimbalGoats/GG_MayaMCP · github.com/abrahamADSK/maya-mcp · blog.modelcontextprotocol.io (2026-07-28 spec)</footer>
+</div>

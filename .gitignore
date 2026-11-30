@@ -1,0 +1,61 @@
+# ---- 実行時に生成されるもの
+.venv/
+__pycache__/
+*.pyc
+/_dedicated_maya_app/
+/setup_report.txt
+/.mcp.json
+
+# ---- 作業用（版ごとの控え・一時出力）
+/_backup_*/
+Claude outputs/
+_to_delete/
+
+# ---- 開発元 PC 専用（絶対パス入り）。各環境の分は install.py が生成するので配布しない
+/maya/PLsMayaMCP.mod
+/.mcp.json.example
+/claude_desktop_config_snippet.json
+/codex_config_snippet.toml
+/fix_claude_config.py
+/setup_and_fix.ps1
+/setup_and_fix_en.ps1
+
+# ---- 他ツール専用の開発補助（開発元 PC のフォルダ構成に依存。MCP 本体の動作には不要）
+/maya/scripts/plsmcp_maya/plugins/_*
+/maya/scripts/plsmcp_maya/plugins/camview.py
+/maya/scripts/plsmcp_maya/plugins/connscope.py
+/maya/scripts/plsmcp_maya/plugins/fxview.py
+/maya/scripts/plsmcp_maya/plugins/pls_mcel_trial.py
+/maya/scripts/plsmcp_maya/plugins/pls_shaderlab_trial.py
+/maya/scripts/plsmcp_maya/plugins/plsvoice2key.py
+/maya/scripts/plsmcp_maya/plugins/sns_window_grab.py
+/maya/scripts/plsmcp_maya/plugins/shelf_tools.py
+/maya/scripts/plsmcp_maya/plugins/material_compare.py
+/maya/scripts/plsmcp_maya/plugins/viewport_camera.py
+/tests/test_shelf_tools.py
+/tests/test_material_compare.py
+/tests/test_viewport_camera.py
+# 上の plugins の図と、図の作業記録（開発元 PC 専用）
+/docs/diagrams/architecture.*
+/docs/diagrams/material-compare.*
+/docs/diagrams/shelf-tools.*
+/docs/diagrams/source-hashes.json
+/docs/diagrams/作業記録.md
+/_host_build_test/
+/approved_scripts/mc2m_selftest.py
+
+# ---- 個別作業の引き継ぎ資料・他ツール向けパッチ（MCP 本体と無関係）
+/docs/handoff_*
+/docs/migrate_*
+/docs/patches/
+
+# approved_scripts は汎用のものだけ公開する（他ツールの開発用スクリプトは開発元 PC 専用）
+approved_scripts/*
+!approved_scripts/README.txt
+!approved_scripts/serve_files_local.py
+!approved_scripts/ui_capture_annotate.py
+
+# 0.3.8 host build（設定は PC ごと、ログは手元だけ）
+host_builds.json
+_host_build_logs/
+/docs/diagrams/*.visual-check.*

@@ -1,0 +1,77 @@
+{
+ "package": "PLsMayaMCP セットアップ",
+ "root": "",
+ "copy_mode": "relative",
+ "editor": "vscode",
+ "files": [
+  "setup.bat",
+  "install.py",
+  "server/pyproject.toml",
+  "maya/scripts/plsmcp_maya/__init__.py",
+  "maya/userSetup_snippet.py"
+ ],
+ "nodes": {
+  "entry": {
+   "file": "setup.bat",
+   "line": 1,
+   "symbol": "setup.bat（uv の用意 → uv sync → install.py）"
+  },
+  "main": {
+   "file": "install.py",
+   "line": 820,
+   "symbol": "def main()"
+  },
+  "check_server": {
+   "file": "install.py",
+   "line": 169,
+   "symbol": "def check_server()"
+  },
+  "setup_maya": {
+   "file": "install.py",
+   "line": 304,
+   "symbol": "def setup_maya()"
+  },
+  "register_desktop": {
+   "file": "install.py",
+   "line": 513,
+   "symbol": "def register_desktop()"
+  },
+  "register_claude_code": {
+   "file": "install.py",
+   "line": 653,
+   "symbol": "def register_claude_code()"
+  },
+  "register_codex": {
+   "file": "install.py",
+   "line": 704,
+   "symbol": "def register_codex()"
+  },
+  "restart_desktop": {
+   "file": "install.py",
+   "line": 594,
+   "symbol": "def restart_desktop()"
+  },
+  "skip": {
+   "file": "install.py",
+   "line": 854,
+   "symbol": "main() の server_ok が偽の分岐"
+  },
+  "report": {
+   "file": "install.py",
+   "line": 91,
+   "symbol": "Log.save()"
+  },
+  "venv": {
+   "file": "",
+   "symbol": "外部 (server/.venv。uv sync の出力)"
+  },
+  "maya_user": {
+   "file": "",
+   "symbol": "外部 (Maya ユーザーフォルダ: modules/PLsMayaMCP.mod・scripts/userSetup.py)"
+  },
+  "desktop_cfg": {
+   "file": "",
+   "symbol": "外部 (Claude Desktop の claude_desktop_config.json)"
+  }
+ }
+}
