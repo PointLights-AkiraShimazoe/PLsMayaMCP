@@ -4,6 +4,8 @@
 
 ## 0.3.8（2026-11-28）
 
+- 2026-11-30 追記: `host_builds.json` の項目に `"maya_closed": false` を書くと、Maya を閉じなくてよい作業として、Maya の確認をせずに始める
+
 ビルドのスクリプトを、AI が PC の上で回せるようにした。
 
 - `host_build_list` / `host_build_start` / `host_build_status` / `host_build_stop` を追加（Maya の外、MCP サーバ側で動く）

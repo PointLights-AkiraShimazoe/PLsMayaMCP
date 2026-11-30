@@ -1058,6 +1058,7 @@ if "system" in GROUPS:
                                session: SessionArg = None) -> dict[str, Any]:
         """一覧にあるビルドのスクリプトを Windows の上で始めて、すぐ job を返す（待たない。host_build_status で状態を読む）。
         args は設定で許した引数だけ（例 {"-Versions": "2027"}）。同じビルドが走っていれば、その job を返す。
+        設定で maya_closed=false の項目は Maya の確認をしない（Maya を閉じなくてよい作業）。それ以外は、
         人の Maya が動いている時は始めない（閉じてもらう）。専用 Maya は、使用権が空いている物と、
         session を渡した担当の物を閉じてから始める。ほかの担当が使用中の専用 Maya がある時は始めない。"""
         builds, path = hostbuild.load_builds()
@@ -1075,7 +1076,8 @@ if "system" in GROUPS:
         if cur:
             return {"started": False, "already_running": True, "job": cur["job"], "log": cur["log"],
                     "note": u"同じビルドが走っています。host_build_status で状態を読んでください"}
-        ok, close, why = await anyio.to_thread.run_sync(functools.partial(_host_build_gate, session))
+        ok, close, why = (await anyio.to_thread.run_sync(functools.partial(_host_build_gate, session))
+                          if b.get("maya_closed", True) else (True, [], {}))
         if not ok:
             why["started"] = False
             return why

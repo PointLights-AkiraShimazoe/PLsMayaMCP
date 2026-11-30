@@ -59,6 +59,8 @@ def load_builds():
             "description": b.get("description") or "",
             "args": b.get("args") or {},
             "timeout_minutes": float(b.get("timeout_minutes") or 30),
+            # false: Maya を閉じなくてよい作業（画像づくりなど）。Maya の確認をせず、専用 Maya も閉じない
+            "maya_closed": b.get("maya_closed", True) is not False,
         }
     return builds, p
 

@@ -120,3 +120,15 @@ def test_gate_rules(monkeypatch):
     assert not ok and u"他担当" in why["reason"]
     monkeypatch.setattr(server, "_maya_processes", lambda: [])
     assert server._host_build_gate(None) == (True, [], {})
+
+
+def test_maya_closed_flag(tmp_path, monkeypatch):
+    from plsmaya_mcp import hostbuild
+    s = tmp_path / "a.ps1"
+    s.write_text("#")
+    cfg = tmp_path / "h.json"
+    cfg.write_text(json.dumps({"builds": [{"name": "img", "script": str(s), "maya_closed": False},
+                                          {"name": "bld", "script": str(s)}]}), encoding="utf-8")
+    monkeypatch.setenv("PLSMCP_HOST_BUILDS", str(cfg))
+    b = hostbuild.load_builds()[0]
+    assert b["img"]["maya_closed"] is False and b["bld"]["maya_closed"] is True

@@ -55,7 +55,7 @@ Maya の外（Windows の上）で、設定ファイルに書いたビルドの�
 | `host_build_status` | 状態（starting／running／done／failed／stopped／timeout／lost）・終了コード・出力の終わり・`RESULT:` などの要約行・ログのフルパス | `job`, `tail` |
 | `host_build_stop` | 走っているビルドを子のプロセスごと止める | `job`, `session` |
 
-設定ファイル（`PLSMCP_HOST_BUILDS`、既定 `<REPO>\host_builds.json`）の形は `host_builds.example.json` を見る。引数の種類は `switch`（true で名前だけ付ける）と `choice`（choices の 1 つ）。回し方は `powershell -NoProfile -ExecutionPolicy Bypass -File "<スクリプト>" <引数>`、作業フォルダはスクリプトのフォルダ。終了コードが 0 でも中身が失敗のスクリプトがあるので、`summary` の `RESULT:` 行も見る。
+設定ファイル（`PLSMCP_HOST_BUILDS`、既定 `<REPO>\host_builds.json`）の形は `host_builds.example.json` を見る。引数の種類は `switch`（true で名前だけ付ける）と `choice`（choices の 1 つ）。Maya を閉じなくてよい作業（画像づくりなど）は、項目に `"maya_closed": false` を書くと、Maya の確認をせずに始めます（専用 Maya も閉じません）。回し方は `powershell -NoProfile -ExecutionPolicy Bypass -File "<スクリプト>" <引数>`、作業フォルダはスクリプトのフォルダ。終了コードが 0 でも中身が失敗のスクリプトがあるので、`summary` の `RESULT:` 行も見る。
 
 ## シーン（`scene`）
 
