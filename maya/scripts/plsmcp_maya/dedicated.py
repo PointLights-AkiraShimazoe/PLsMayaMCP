@@ -50,7 +50,46 @@ def apply_safety():
     cmds.optionVar(iv=("SafeModeUserSetupHashOption", 0))
     paths = [os.environ.get("MAYA_APP_DIR")] + os.environ.get("PLSMCP_TRUSTED_PATHS", "").split(";")
     added = [p for p in paths if p and p.strip() and trust_path(p)]
-    return {"deny": list(SAFE_ASK_TO_DENY), "trusted_added": added}
+    try:
+        om = stop_official_mcp()
+    except Exception as e:              # 公式 MCP の無い版・止められない時も、ほかの安全設定は済ませる
+        om = {"error": str(e)}
+    return {"deny": list(SAFE_ASK_TO_DENY), "trusted_added": added, "official_mcp": om}
+
+
+def official_mcp_state():
+    """Autodesk の公式 MCP（Maya 2027.3 以降の mcpBridge）の状態。無い版では available=False。"""
+    from maya import cmds, mel
+    st = {"available": bool(mel.eval('exists "mcpBridge"')),
+          "enabled_pref": cmds.optionVar(q="mcpBridgeEnabled") if cmds.optionVar(exists="mcpBridgeEnabled") else None}
+    if st["available"]:
+        try:
+            st["open"] = bool(mel.eval("mcpBridge -q"))
+        except Exception:
+            st["open"] = None
+    return st
+
+
+def stop_official_mcp():
+    """0.3.9: 専用 Maya では公式 MCP を開かない（PLSMCP_DEDICATED_OFFICIAL_MCP=keep の時は触らない）。
+    開いていると、公式 MCP のクライアントが使用権を通らずにこの Maya を操作でき、
+    スクリプトの承認の画面（答える人がいない）でメインスレッドが止まるため。"""
+    if (os.environ.get("PLSMCP_DEDICATED_OFFICIAL_MCP") or "off").strip().lower() == "keep":
+        return {"action": "keep"}
+    from maya import cmds, mel
+    if cmds.optionVar(exists="mcpBridgeEnabled"):
+        cmds.optionVar(iv=("mcpBridgeEnabled", 0))
+    if cmds.optionVar(exists="mcpBridgeSavedToken"):
+        cmds.optionVar(sv=("mcpBridgeSavedToken", ""))
+    st = official_mcp_state()
+    if st.get("open"):
+        try:
+            mel.eval("mcpBridge -close")      # 起動時に開いてしまった時だけ閉じる（開いていない時は呼ばない）
+            st["closed"] = not bool(mel.eval("mcpBridge -q"))
+        except Exception as e:
+            st["close_error"] = str(e)
+    st["action"] = "off"
+    return st
 
 
 _DEV = {}      # 検証版から読むトップレベルのパッケージ名 → scripts フォルダ

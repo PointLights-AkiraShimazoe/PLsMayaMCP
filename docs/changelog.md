@@ -2,6 +2,14 @@
 
 [← ドキュメント一覧](README.md)
 
+## 0.3.9（2026-12-04）
+
+Autodesk の公式 Maya MCP Server（Maya 2027.3 以降、テックプレビュー）と同じ PC で使う時の対応。
+
+- 専用 Maya では公式の Maya MCP Server を開かないようにした（プリファレンスの写しで `mcpBridgeEnabled` を 0 にし、保存された接続の札も空にする。起動時に開いてしまった時は閉じる）。開いたままだと、公式 MCP のクライアントが使用権を通らずに専用 Maya を操作でき、スクリプトの承認の画面（答える人がいない）でメインスレッドが止まるため。人のプリファレンスは変えない。`PLSMCP_DEDICATED_OFFICIAL_MCP=keep` で止めないこともできる
+- `maya_info` に `official_mcp`（公式 MCP がその Maya で開いているか）を足した
+- 使い分けの説明を [multi-maya.md](multi-maya.md#公式の-maya-mcp-server-と一緒に使う) に足した
+
 ## 0.3.8（2026-11-28）
 
 - 2026-11-30 追記: `host_builds.json` の項目に `"maya_closed": false` を書くと、Maya を閉じなくてよい作業として、Maya の確認をせずに始める

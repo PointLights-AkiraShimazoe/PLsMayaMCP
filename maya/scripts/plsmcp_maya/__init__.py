@@ -17,7 +17,7 @@ from . import handlers  # noqa: F401  (import でコマンド登録)
 from . import outputs
 from .listener import Listener, PROTOCOL_VERSION
 
-__version__ = "0.3.8"
+__version__ = "0.3.9"
 PORT_RANGE = (7890, 7899)       # ポート未指定の時はここから空きを探す（複数 Maya）
 
 _listener = None
@@ -134,7 +134,9 @@ def start(port=None, allow_exec=None, token=None, safe_session=True):
     if dedicated:
         try:                            # 0.3.6: 安全確認で止まらない（確認→拒否）・専用の導入先を信頼
             from . import dedicated as _ded
-            _ded.apply_safety()
+            om = _ded.apply_safety().get("official_mcp") or {}
+            if om.get("closed") or om.get("close_error"):
+                print("[PLsMayaMCP] 専用 Maya で開いていた公式の Maya MCP Server を閉じました:", om)
         except Exception as e:
             print("[PLsMayaMCP] 専用 Maya の安全確認の設定に失敗:", e)
         try:                            # 0.3.6: module_paths の検証版を人の導入版より先に import させる

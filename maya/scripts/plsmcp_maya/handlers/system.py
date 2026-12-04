@@ -28,7 +28,17 @@ def maya_info():
         "up_axis": cmds.upAxis(q=True, axis=True),
         "renderer": renderer,
         "plugins_loaded": sorted(cmds.pluginInfo(q=True, listPlugins=True) or []),
+        "official_mcp": _official_mcp(),
     }
+
+
+def _official_mcp():
+    """Autodesk の公式 Maya MCP Server（2027.3 以降）がこの Maya で開いているか（0.3.9）。"""
+    try:
+        from ..dedicated import official_mcp_state
+        return official_mcp_state()
+    except Exception as e:
+        return {"error": str(e)}
 
 
 @command()

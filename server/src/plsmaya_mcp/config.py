@@ -31,6 +31,9 @@ MAYA_UI_LANGUAGE = os.environ.get("PLSMCP_MAYA_UI_LANGUAGE") or None
 VP2_DEVICE = os.environ.get("PLSMCP_VP2_DEVICE") or None
 # 0.3.7: 専用 Maya に渡す GPU メモリ（MB）。未指定なら PC の GPU の専用メモリを測って渡す。"0" / "off" で渡さない
 GPU_MEMORY_MB = os.environ.get("PLSMCP_GPU_MEMORY_MB") or None
+# 専用 Maya で Autodesk の公式 MCP（Maya 2027.3 以降の Maya MCP Server）を止めるか。
+# off（既定）: 止める。keep: 人のプリファレンスのまま（人が公式 MCP を入れていれば専用 Maya でも開く）
+DEDICATED_OFFICIAL_MCP = (os.environ.get("PLSMCP_DEDICATED_OFFICIAL_MCP") or "off").strip().lower()
 # このリポジトリの場所（<REPO>）
 REPO_ROOT = str(Path(__file__).resolve().parents[3])
 # 専用 Maya のプリファレンス（写し）の置き場

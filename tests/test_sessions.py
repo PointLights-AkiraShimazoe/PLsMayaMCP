@@ -636,3 +636,20 @@ def test_launch_passes_gpu_memory(tmp_path, monkeypatch):
     assert calls[0][1]["env"]["MAYA_OGS_GPU_MINIMUM_MEMORY"] == "24564" and res["gpu_memory_mb"] == 24564
     server._LAUNCHED.pop(res["session"], None)
     server._unreserve_port(res["port"])
+
+
+def test_launch_turns_off_official_mcp(tmp_path, monkeypatch):
+    u"""0.3.9: 人が公式の Maya MCP Server を入れていても、専用 Maya の写しでは止める（keep の時は触らない）。"""
+    from plsmaya_mcp import config
+    server, user, calls = _launch_env(tmp_path, monkeypatch)
+    (user / "2027" / "prefs" / "userPrefs.mel").write_text(
+        'optionVar -iv "mcpBridgeEnabled" 1;\noptionVar -sv "mcpBridgeSavedToken" "secret";\n')
+    res = server._launch("公式MCP", 5)
+    prefs = open(os.path.join(res["prefs"], "2027", "prefs", "userPrefs.mel"), encoding="ascii").read()
+    assert prefs.rindex('"mcpBridgeEnabled" 0') > prefs.index('"mcpBridgeEnabled" 1')          # 後の値が勝つ
+    assert 'optionVar -sv "mcpBridgeSavedToken" "";' in prefs
+    assert calls[0][1]["env"]["PLSMCP_DEDICATED_OFFICIAL_MCP"] == "off"
+    server._LAUNCHED.pop(res["session"], None)
+    server._unreserve_port(res["port"])
+    monkeypatch.setattr(config, "DEDICATED_OFFICIAL_MCP", "keep")
+    assert "mcpBridgeEnabled" not in server._dedicated_prefs_mel([])

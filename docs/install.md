@@ -257,5 +257,5 @@ tool_timeout_sec = 300
 **Maya**（`ドキュメント\maya\modules\PLsMayaMCP.mod` を作る。区切りは `/`）:
 
 ```
-+ PLsMayaMCP 0.3.8 <REPO>/maya
++ PLsMayaMCP 0.3.9 <REPO>/maya
 ```

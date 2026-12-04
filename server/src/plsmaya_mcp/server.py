@@ -436,6 +436,8 @@ SAFE_ASK_TO_DENY = ("TrustCenterPathAction",          # プラグインの場所
                     "SafeModeDefaultBuiltinAction",   # シーン内の Python 組み込み関数
                     "SafeModeDefaultImportAction")    # シーン内の Python import
 PREFS_MARK = "// PLsMayaMCP dedicated"
+OFFICIAL_MCP_ENABLE = "mcpBridgeEnabled"       # 設定 > MCP の Maya MCP Server（Maya 2027.3 以降）
+OFFICIAL_MCP_TOKEN = "mcpBridgeSavedToken"
 
 
 def _mel_path(p):
@@ -447,6 +449,11 @@ def _dedicated_prefs_mel(trusted):
     lines = [PREFS_MARK + " (0.3.6): safe mode prompts -> deny (nobody can answer them); trust own modules"]
     lines += ['optionVar -iv "{}" 2;'.format(n) for n in SAFE_ASK_TO_DENY]
     lines.append('optionVar -iv "SafeModeUserSetupHashOption" 0;')      # userSetup の変更確認の画面を出さない
+    if config.DEDICATED_OFFICIAL_MCP != "keep":
+        # 0.3.9: 公式の Maya MCP Server（2027.3 以降）を専用 Maya では開かない。開くと、公式 MCP の
+        # クライアントが使用権を通らずに専用 Maya を操作でき、スクリプトの承認の画面（答える人がいない）で止まるため
+        lines += ['optionVar -iv "{}" 0;'.format(OFFICIAL_MCP_ENABLE),
+                  'optionVar -sv "{}" "";'.format(OFFICIAL_MCP_TOKEN)]
     lines += ['optionVar -sva "SafeModeAllowedlistPaths" "{}";'.format(p) for p in trusted]
     return "\n".join(lines) + "\n"
 
@@ -875,6 +882,7 @@ def _launch(label, ttl_minutes=30, version=None, module_paths=None):
                MAYA_APP_DIR=app_dir,
                MAYA_UI_LANGUAGE=config.MAYA_UI_LANGUAGE or os.environ.get("MAYA_UI_LANGUAGE") or "en_US",
                PLSMCP_TRUSTED_PATHS=";".join(trusted), PLSMCP_MODULE_PATHS=";".join(extra),
+               PLSMCP_DEDICATED_OFFICIAL_MCP=config.DEDICATED_OFFICIAL_MCP,
                # 0.3.6: 検証したい版 → 専用の導入先 → 人の導入版 の順（同名のモジュールは先に見つけた方を読む）
                MAYA_MODULE_PATH=_join("MAYA_MODULE_PATH", *(extra + own_modules + [
                                       os.path.join(user_dir, version, "modules"), os.path.join(user_dir, "modules")])),
