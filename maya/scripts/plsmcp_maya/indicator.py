@@ -1,22 +1,10 @@
 # -*- coding: utf-8 -*-
-"""リスナーの状態アイコン（0.3.0）。Maya のステータスラインの右端に小さな丸を出す。
-
-  灰  … 停止（リスナーが動いていない）
-  緑  … 待受中・空き
-  黄  … 使用中（使用権なしの呼び出しが直近 RECENT 秒以内にあった＝名札なし）
-  橙  … 使用中（使用権あり。名札＝担当のスレッド名）
-マウスを載せると、ポート・名札・残り時間・最後の操作をツールチップで出す。右クリックで 起動 / 停止 / 使用権の解放。
-
-classify() は Maya に依存しない（試験できる）。描画は Qt、配置は maya.cmds の iconTextButton。
-"""
+"""Maya のステータスラインに PLs のプラグを表示する。"""
 import os
-import tempfile
 import time
 
-RECENT = 60.0                       # 名札なしの呼び出しを「使用中」とみなす秒数
-REFRESH_MS = 2000
+REFRESH_MS = 400
 BUTTON = "PLsMCP_statusIcon"
-COLORS = {"off": (110, 112, 120), "idle": (70, 190, 110), "recent": (235, 200, 60), "leased": (245, 140, 50)}
 _state = {"timer": None, "kind": None, "tip": None}
 
 
@@ -35,9 +23,9 @@ def classify(st, now=None):
     lease = st.get("lease")
     if lease:
         mins = max(0, int(lease.get("remaining_seconds", 0)) // 60)
-        return "leased", u"{}\n使用中: {}（残り {} 分）{}".format(head, lease.get("label") or u"名札なし", mins, last)
-    if lc and now - float(lc[0]) <= RECENT:
-        return "recent", u"{}\n使用中（名札なし）{}".format(head, last)
+        return "busy", u"{}\n使用中: {}（残り {} 分）{}".format(head, lease.get("label") or u"名札なし", mins, last)
+    if st.get("active_calls", 0):
+        return "busy", u"{}\n使用中（名札なし）{}".format(head, last)
     return "idle", u"{}\n空き{}".format(head, last)
 
 
@@ -49,27 +37,32 @@ def _qt():
     return QtCore, QtGui
 
 
-def icon_path(kind, size=20):
-    """状態ごとの丸アイコン（PNG）を一度だけ作る。戻り: パス。"""
-    d = os.path.join(tempfile.gettempdir(), "plsmcp_icons")
-    p = os.path.join(d, "status_{}_{}.png".format(kind, size))
-    if os.path.isfile(p):
-        return p
-    if not os.path.isdir(d):
-        os.makedirs(d)
-    QtCore, QtGui = _qt()
-    img = QtGui.QImage(size, size, QtGui.QImage.Format_ARGB32)
-    img.fill(QtCore.Qt.transparent)
-    pa = QtGui.QPainter(img)
-    pa.setRenderHint(QtGui.QPainter.Antialiasing)
-    r, g, b = COLORS[kind]
-    pa.setPen(QtGui.QPen(QtGui.QColor(20, 20, 24), 1.5))
-    pa.setBrush(QtGui.QColor(r, g, b))
-    m = size * 0.2
-    pa.drawEllipse(QtCore.QRectF(m, m, size - 2 * m, size - 2 * m))
-    pa.end()
-    img.save(p)
-    return p
+def icon_path(kind):
+    return os.path.join(os.path.dirname(__file__), "icons", "plug_" + kind + ".png")
+
+
+def toggle(*_):
+    import plsmcp_maya as pm
+    if pm.status()["running"]:
+        stop_listener()
+    else:
+        pm.start(safe_session=False)
+
+
+def stop_listener(*_):
+    from maya import cmds
+    import plsmcp_maya as pm
+    # 空き状態の判定と待受停止をまとめ、クリック直前に入った仕事も保護する。
+    if pm.stop(if_idle=True):
+        return
+    kind, detail = classify(pm.status())
+    if kind == "off":
+        return
+    answer = cmds.confirmDialog(title="PLsMayaMCP", message=detail + "\nリスナーを停止しますか？",
+                                button=["停止", "取消"], defaultButton="取消",
+                                cancelButton="取消", dismissString="取消")
+    if answer == "停止":
+        pm.stop()
 
 
 def _status_parent():
@@ -102,9 +95,11 @@ def install():
         parent = _status_parent()
         if not parent:
             return False
-        cmds.iconTextButton(BUTTON, parent=parent, style="iconOnly", width=22, height=22,
+        cmds.iconTextButton(BUTTON, parent=parent, style="iconOnly", width=28, height=28,
                             image=icon_path("off"), annotation=u"PLsMayaMCP")
+        _state["kind"] = _state["tip"] = None
         cmds.popupMenu(parent=BUTTON, postMenuCommand=_build_menu, button=3)
+    cmds.iconTextButton(BUTTON, e=True, command=toggle)
     refresh()
     _start_timer()
     return True
@@ -115,8 +110,8 @@ def _build_menu(menu, *_):
     import plsmcp_maya as pm
     cmds.popupMenu(menu, e=True, deleteAllItems=True)
     st = pm.status()
-    cmds.menuItem(parent=menu, label=u"起動", enable=not st["running"], command=lambda *_: pm.start())
-    cmds.menuItem(parent=menu, label=u"停止", enable=st["running"], command=lambda *_: pm.stop())
+    cmds.menuItem(parent=menu, label=u"起動", enable=not st["running"], command=lambda *_: pm.start(safe_session=False))
+    cmds.menuItem(parent=menu, label=u"停止", enable=st["running"], command=stop_listener)
     cmds.menuItem(parent=menu, divider=True)
     cmds.menuItem(parent=menu, label=u"使用権を解放", enable=bool(st.get("lease")), command=_release_confirm)
 
@@ -143,10 +138,29 @@ def refresh():
     kind, tip = classify(pm.status())
     if kind != _state["kind"]:
         cmds.iconTextButton(BUTTON, e=True, image=icon_path(kind))
+    tip += "\nクリックで" + ("起動" if kind == "off" else "停止")
     if tip != _state["tip"]:
         cmds.iconTextButton(BUTTON, e=True, annotation=tip)
     _state["kind"], _state["tip"] = kind, tip
     return kind
+
+
+def show_activity():
+    """長い Maya 操作でイベントループが止まる前に、ボタンだけを描き直す。"""
+    if _state["timer"] is None or _state["kind"] == "busy":
+        return
+    if refresh() != "busy":
+        return
+    from maya import OpenMayaUI
+    try:
+        from PySide6.QtWidgets import QWidget
+        from shiboken6 import wrapInstance
+    except ImportError:
+        from PySide2.QtWidgets import QWidget
+        from shiboken2 import wrapInstance
+    control = OpenMayaUI.MQtUtil.findControl(BUTTON)
+    if control:
+        wrapInstance(int(control), QWidget).repaint()
 
 
 def _start_timer():

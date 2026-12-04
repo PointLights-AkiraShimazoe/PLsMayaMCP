@@ -139,35 +139,82 @@ def test_server_tools_have_session_and_route(two):
     asyncio.run(server.maya_release(session=tok))
 
 
-def test_indicator_classify_and_icons(tmp_path, monkeypatch):
-    from plsmcp_maya import indicator as I
-    now = 1000.0
-    assert I.classify({"running": False})[0] == "off"
-    k, tip = I.classify({"running": True, "port": 7891, "lease": None, "last_call": None}, now)
-    assert k == "idle" and u"空き" in tip and "7891" in tip
-    k, tip = I.classify({"running": True, "port": 7891, "lease": None, "last_call": [now - 5, "node_create", None]}, now)
-    assert k == "recent" and u"名札なし" in tip and "node_create" in tip
-    k, _ = I.classify({"running": True, "port": 7891, "lease": None, "last_call": [now - 500, "x", None]}, now)
-    assert k == "idle"
-    k, tip = I.classify({"running": True, "port": 7892, "dedicated": True,
-                         "lease": {"label": u"SdfMaker 0.2.0 ビューポート", "remaining_seconds": 1500},
-                         "last_call": [now - 2, "maya_info", u"SdfMaker"]}, now)
-    assert k == "leased" and u"SdfMaker 0.2.0 ビューポート" in tip and u"専用" in tip and u"25 分" in tip
-    try:
-        import PySide6  # noqa: F401
-    except ImportError:
-        pytest.skip("Qt が無い")
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PySide6 import QtGui, QtWidgets
-    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])  # noqa: F841
-    monkeypatch.setattr(I.tempfile, "gettempdir", lambda: str(tmp_path))
-    cols = set()
-    for kind in I.COLORS:
-        p = I.icon_path(kind)
-        img = QtGui.QImage(p)
-        assert img.width() == 20
-        cols.add(img.pixelColor(10, 10).name())
-    assert len(cols) == 4
+def test_stop_protects_inflight_work_and_closes_idle_connections(two, monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    listener, _ = two
+    entered, finish = threading.Event(), threading.Event()
+    def work(req, method, params, rid):
+        entered.set()
+        assert finish.wait(5)
+        return {"id": rid, "ok": True, "result": {}}
+    monkeypatch.setattr(listener, "_dispatch_request", work)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        request = executor.submit(MayaBridge(port=listener.port).call, "scene_info", {})
+        try:
+            assert entered.wait(5) and listener.active_calls == 1
+            assert not listener.stop(if_idle=True)
+        finally:
+            finish.set()
+        request.result(timeout=5)
+    assert listener.active_calls == 0
+    with socket.create_connection(("127.0.0.1", listener.port), timeout=3) as client:
+        L._send(client, {"id": 1, "method": "maya_ping"})
+        import struct, json
+        size, = struct.unpack(">I", L._recv_exact(client, 4))
+        assert json.loads(L._recv_exact(client, size))["ok"]
+        assert listener.stop(if_idle=True)
+        assert client.recv(1) == b""
+
+
+def test_indicator_classify_and_icons():
+    from pathlib import Path
+    from plsmcp_maya import indicator
+    state = {"running": True, "port": 7891, "last_call": [995, "node_create", None]}
+    kind, tip = indicator.classify(state, now=1000)
+    assert kind == "idle" and "node_create" in tip
+    state["active_calls"] = 1
+    assert indicator.classify(state, now=2000)[0] == "busy"
+    state.update(active_calls=0, lease={"label": "担当A", "remaining_seconds": 1500})
+    kind, tip = indicator.classify(state)
+    assert kind == "busy" and "担当A" in tip and "25 分" in tip
+    state["running"] = False
+    assert indicator.classify(state)[0] == "off"
+    for kind in ("off", "idle", "busy"):
+        assert Path(indicator.icon_path(kind)).read_bytes().startswith(b"\x89PNG")
+
+
+def test_indicator_toggle(monkeypatch):
+    import plsmcp_maya as pm
+    from maya import cmds
+    from plsmcp_maya import indicator
+    from plsmcp_maya.listener import Listener
+    listener = Listener(port=7891)
+    listener._running = True
+    monkeypatch.setattr(pm, "_listener", listener)
+    monkeypatch.setattr(indicator, "refresh", lambda: None)
+    monkeypatch.setattr(pm.outputs, "uninstall", lambda: None)
+    monkeypatch.setattr(pm, "_safe_session", lambda enable: None)
+    dialogs = []
+    answers = iter(["取消", "停止"])
+    def confirm(**options):
+        dialogs.append(options)
+        return next(answers)
+    monkeypatch.setattr(cmds, "confirmDialog", confirm, raising=False)
+    listener.active_calls = 1
+    indicator.toggle()
+    assert listener.running and dialogs[-1]["defaultButton"] == "取消"
+    indicator.toggle()
+    assert not listener.running and pm._listener is None
+    starts = []
+    monkeypatch.setattr(pm, "start", lambda **options: starts.append(options))
+    indicator.toggle()
+    assert starts == [{"safe_session": False}]
+    listener = Listener()
+    listener._running = True
+    monkeypatch.setattr(pm, "_listener", listener)
+    indicator.toggle()
+    assert not listener.running and len(dialogs) == 2
 
 
 def test_launch_prefs_copy_and_refusal(tmp_path, monkeypatch):

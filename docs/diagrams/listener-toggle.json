@@ -1,0 +1,140 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "PLs プラグのクリックと停止確認",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "input",
+      "label": "ステータスライン"
+    },
+    {
+      "id": "control",
+      "label": "停止判定"
+    },
+    {
+      "id": "result",
+      "label": "リスナー"
+    }
+  ],
+  "mainPath": [
+    "click",
+    "read",
+    "check",
+    "confirm",
+    "stop"
+  ],
+  "nodes": [
+    {
+      "id": "click",
+      "lane": "input",
+      "col": 0,
+      "type": "frontend",
+      "label": "プラグをクリック",
+      "sublabel": "toggle()",
+      "width": 202
+    },
+    {
+      "id": "read",
+      "lane": "input",
+      "col": 1,
+      "type": "backend",
+      "label": "状態を取得",
+      "sublabel": "status()",
+      "width": 202
+    },
+    {
+      "id": "check",
+      "lane": "control",
+      "col": 1,
+      "type": "security",
+      "label": "停止を要求",
+      "sublabel": "stop(if_idle=True)",
+      "width": 202
+    },
+    {
+      "id": "confirm",
+      "lane": "control",
+      "col": 2,
+      "type": "security",
+      "label": "使用中の停止確認",
+      "sublabel": "既定は取消",
+      "width": 202
+    },
+    {
+      "id": "stop",
+      "lane": "result",
+      "col": 2,
+      "type": "backend",
+      "label": "リスナー停止",
+      "sublabel": "プラグを外す",
+      "width": 202
+    },
+    {
+      "id": "start",
+      "lane": "result",
+      "col": 0,
+      "type": "messagebus",
+      "label": "リスナー開始",
+      "sublabel": "プラグを接続",
+      "width": 202
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "click",
+      "to": "read"
+    },
+    {
+      "id": "e1",
+      "from": "read",
+      "to": "check",
+      "label": "待受中"
+    },
+    {
+      "id": "e2",
+      "from": "check",
+      "to": "confirm",
+      "label": "使用中"
+    },
+    {
+      "id": "e3",
+      "from": "confirm",
+      "to": "stop",
+      "label": "停止を選択"
+    },
+    {
+      "id": "e4",
+      "from": "read",
+      "to": "start",
+      "label": "停止中"
+    },
+    {
+      "id": "e5",
+      "from": "check",
+      "to": "stop",
+      "label": "空き"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "待受中の色",
+      "items": [
+        "緑は空き、オレンジは処理中・使用権あり",
+        "ポートや担当名はマウスオーバーで確認"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "取消・ダイアログを閉じる",
+      "items": [
+        "現在の待受と作業を継続",
+        "停止を選んだときだけ無彩色のプラグに切替"
+      ]
+    }
+  ]
+}

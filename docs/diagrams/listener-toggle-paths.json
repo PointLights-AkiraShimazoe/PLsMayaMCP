@@ -1,0 +1,88 @@
+{
+  "package": "PLsMayaMCP",
+  "root": "",
+  "copy_mode": "relative",
+  "editor": "vscode",
+  "files": [
+    "maya/scripts/plsmcp_maya/__init__.py",
+    "maya/scripts/plsmcp_maya/indicator.py",
+    "maya/scripts/plsmcp_maya/listener.py",
+    "maya/scripts/plsmcp_maya/plugins/fxview.py",
+    "maya/scripts/plsmcp_maya/plugins/viewport_camera.py",
+    "maya/scripts/plsmcp_maya/registry.py",
+    "maya/scripts/plsmcp_maya/ui.py",
+    "maya/scripts/userSetup.py",
+    "server/src/plsmaya_mcp/server.py"
+  ],
+  "nodes": {
+    "client": {
+      "file": "",
+      "symbol": "外部 AI クライアント"
+    },
+    "server": {
+      "file": "server/src/plsmaya_mcp/server.py",
+      "symbol": "MCP サーバ"
+    },
+    "listener": {
+      "file": "maya/scripts/plsmcp_maya/listener.py",
+      "symbol": "Listener",
+      "line": 81
+    },
+    "registry": {
+      "file": "maya/scripts/plsmcp_maya/registry.py",
+      "symbol": "dispatch",
+      "line": 121
+    },
+    "camera": {
+      "file": "maya/scripts/plsmcp_maya/plugins/viewport_camera.py",
+      "symbol": "ビューポート操作"
+    },
+    "panel": {
+      "file": "",
+      "symbol": "外部 Maya modelPanel"
+    },
+    "plugins": {
+      "file": "maya/scripts/plsmcp_maya/plugins/fxview.py",
+      "symbol": "ビュー操作"
+    },
+    "evidence": {
+      "file": "maya/scripts/plsmcp_maya/plugins/viewport_camera.py",
+      "symbol": "画像出力"
+    },
+    "indicator": {
+      "file": "maya/scripts/plsmcp_maya/indicator.py",
+      "symbol": "install",
+      "line": 89
+    },
+    "click": {
+      "file": "maya/scripts/plsmcp_maya/indicator.py",
+      "symbol": "toggle",
+      "line": 44
+    },
+    "read": {
+      "file": "maya/scripts/plsmcp_maya/__init__.py",
+      "symbol": "status",
+      "line": 210
+    },
+    "check": {
+      "file": "maya/scripts/plsmcp_maya/listener.py",
+      "symbol": "Listener.stop",
+      "line": 231
+    },
+    "confirm": {
+      "file": "maya/scripts/plsmcp_maya/indicator.py",
+      "symbol": "stop_listener",
+      "line": 52
+    },
+    "stop": {
+      "file": "maya/scripts/plsmcp_maya/__init__.py",
+      "symbol": "stop",
+      "line": 187
+    },
+    "start": {
+      "file": "maya/scripts/plsmcp_maya/__init__.py",
+      "symbol": "start",
+      "line": 109
+    }
+  }
+}

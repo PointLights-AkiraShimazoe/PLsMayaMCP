@@ -186,10 +186,11 @@ def start(port=None, allow_exec=None, token=None, safe_session=True):
     return _listener
 
 
-def stop():
+def stop(if_idle=False):
     global _listener
     if _listener:
-        _listener.stop()
+        if not _listener.stop(if_idle=if_idle):
+            return False
         print("[PLsMayaMCP] stopped")
     _listener = None
     try:
@@ -199,6 +200,7 @@ def stop():
         pass
     outputs.uninstall()
     _safe_session(False)
+    return True
 
 
 def release_lease():
@@ -214,6 +216,7 @@ def status():
         "lease": _listener.lease_info() if _listener else None,
         "dedicated": bool(_listener and _listener.dedicated),
         "last_call": (list(_listener.last_call) if (_listener and _listener.last_call) else None),
+        "active_calls": _listener.active_calls if _listener else 0,
         "clients": _listener.clients if _listener else 0,
         "allow_exec": registry.SETTINGS["allow_exec"],
         "commands": sorted(registry.COMMANDS),

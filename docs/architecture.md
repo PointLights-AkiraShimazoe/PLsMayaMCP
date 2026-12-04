@@ -24,7 +24,7 @@ AI クライアント ──stdio（MCP / JSON-RPC）──> server/（plsmaya-m
 | Maya リスナー | `maya/scripts/plsmcp_maya/listener.py` | Maya の中で待ち受け、依頼をメインスレッドで実行する。使用権を管理する |
 | ハンドラ | `maya/scripts/plsmcp_maya/handlers/` | Maya 側の 93 コマンドの実体 |
 | plugins | `maya/scripts/plsmcp_maya/plugins/` | 置くだけで増える追加コマンド |
-| 状態アイコン | `maya/scripts/plsmcp_maya/indicator.py` | ステータスラインの丸アイコン |
+| 状態アイコン | `maya/scripts/plsmcp_maya/indicator.py` | 状態別のプラグ表示・リスナーの開始／停止 |
 | セットアップ | `setup.bat` / `install.py` | 依存の解決、Maya と AI クライアントへの登録 |
 
 MCP サーバは AI クライアントが会話のたびに起動・終了します。人が手で起動する必要はありません。

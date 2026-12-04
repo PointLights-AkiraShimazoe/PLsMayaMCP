@@ -54,10 +54,17 @@ def _send(sock, obj):
     sock.sendall(struct.pack(">I", len(data)) + data)
 
 
-def _main_thread_call(method, params, deadline):
+def _main_thread_call(listener, method, params, deadline):
+    if listener._stopped:
+        return {"ok": False, "error": {"type": "Stopped", "message": "リスナーは停止しました"}}
     _state["busy_method"] = method
     _state["busy_since"] = time.time()
     try:
+        try:
+            from . import indicator
+            indicator.show_activity()
+        except Exception:
+            pass  # UI の有無や再構築はコマンド実行に影響させない
         return registry.dispatch(method, params, deadline)
     finally:
         _state["busy_method"] = None
@@ -81,7 +88,9 @@ class Listener(object):
         self._sock = None
         self._thread = None
         self._running = False
-        self.clients = 0
+        self.active_calls = 0
+        self._stopped = False
+        self._connections = set()
         self.dedicated = os.environ.get("PLSMCP_DEDICATED", "0") == "1"   # maya_launch で起動した専用 Maya
         self.label = os.environ.get("PLSMCP_LABEL") or ""
         self._lease = None              # {"token", "label", "since", "expires", "ttl"}
@@ -136,6 +145,8 @@ class Listener(object):
         now = time.time()
         ttl = float(ttl or LEASE_TTL)
         with self._lease_lock:
+            if self._stopped:
+                return {"ok": False, "error": {"type": "Stopped", "message": "リスナーは停止しました"}}
             L = self._lease
             if L and L["expires"] <= now:
                 L = None
@@ -188,6 +199,11 @@ class Listener(object):
         return {"ok": True, "result": {"released": True, "label": L["label"]}}
 
     # ------------------------------------------------------------------ lifecycle
+    @property
+    def clients(self):
+        with self._lease_lock:
+            return len(self._connections)
+
     def start(self):
         if self._running:
             return
@@ -206,18 +222,31 @@ class Listener(object):
         s.listen(4)
         s.settimeout(1.0)
         self._sock = s
+        self._stopped = False
         self._running = True
         self._thread = threading.Thread(target=self._accept_loop, name="PLsMayaMCP-accept")
         self._thread.daemon = True
         self._thread.start()
 
-    def stop(self):
-        self._running = False
+    def stop(self, if_idle=False):
+        with self._lease_lock:
+            leased = self._lease and self._lease["expires"] > time.time()
+            if if_idle and (leased or self.active_calls):
+                return False
+            self._stopped = True
+            self._running = False
+            connections = tuple(self._connections)
+        for conn in connections:
+            try:
+                conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
         try:
             if self._sock:
                 self._sock.close()
         finally:
             self._sock = None
+        return True
 
     @property
     def running(self):
@@ -225,9 +254,10 @@ class Listener(object):
 
     # ------------------------------------------------------------------ loops
     def _accept_loop(self):
-        while self._running:
+        sock = self._sock
+        while self._running and sock is not None:
             try:
-                conn, _addr = self._sock.accept()
+                conn, _addr = sock.accept()
             except socket.timeout:
                 continue
             except OSError:
@@ -237,7 +267,11 @@ class Listener(object):
             t.start()
 
     def _client_loop(self, conn):
-        self.clients += 1
+        with self._lease_lock:
+            if self._stopped:
+                conn.close()
+                return
+            self._connections.add(conn)
         conn.settimeout(None)
         try:
             while self._running:
@@ -248,9 +282,15 @@ class Listener(object):
                     req = json.loads(_recv_exact(conn, length).decode("utf-8"))
                 except (ConnectionError, OSError, ValueError):
                     break
-                _send(conn, self._handle(req))
+                if not self._running:
+                    break
+                try:
+                    _send(conn, self._handle(req))
+                except OSError:
+                    break
         finally:
-            self.clients -= 1
+            with self._lease_lock:
+                self._connections.discard(conn)
             try:
                 conn.close()
             except Exception:
@@ -296,6 +336,17 @@ class Listener(object):
             return {"id": rid, "ok": False, "error": err}
         info = self.lease_info()
         self.last_call = (time.time(), method, info["label"] if info else None)
+        with self._lease_lock:
+            if self._stopped:
+                return {"id": rid, "ok": False, "error": {"type": "Stopped", "message": "リスナーは停止しました"}}
+            self.active_calls += 1
+        try:
+            return self._dispatch_request(req, method, params, rid)
+        finally:
+            with self._lease_lock:
+                self.active_calls -= 1
+
+    def _dispatch_request(self, req, method, params, rid):
         if method == "session_quit_dedicated":
             res = self._quit_dedicated(req.get("lease"), bool(params.get("discard_unsaved")))
             res["id"] = rid
@@ -307,7 +358,7 @@ class Listener(object):
                 res = registry.dispatch(method, params, req.get("deadline"))
             else:
                 res = maya.utils.executeInMainThreadWithResult(
-                    _main_thread_call, method, params, req.get("deadline"))
+                    _main_thread_call, self, method, params, req.get("deadline"))
         except Exception as e:  # executeInMainThread 自体の失敗
             res = {"ok": False, "error": {"type": type(e).__name__, "message": str(e)}}
         res["id"] = rid

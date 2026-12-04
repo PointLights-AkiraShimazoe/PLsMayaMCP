@@ -16,13 +16,14 @@ def _refresh(*_):
 
 def install_menu():
     import plsmcp_maya as pm
+    from . import indicator
     if cmds.menu(MENU, exists=True):
         cmds.deleteUI(MENU)
     cmds.menu(MENU, label="PLs MCP", parent="MayaWindow", tearOff=True, postMenuCommand=_refresh)
     cmds.menuItem("PLsMCP_status", label="状態", enable=False)
     cmds.menuItem(divider=True)
     cmds.menuItem(label="Start Listener", command=lambda *_: pm.start())
-    cmds.menuItem(label="Stop Listener", command=lambda *_: pm.stop())
+    cmds.menuItem(label="Stop Listener", command=indicator.stop_listener)
     cmds.menuItem(divider=True)
     cmds.menuItem("PLsMCP_exec", label="Allow Script Exec (任意コード実行)", checkBox=False,
                   command=lambda v: pm.set_allow_exec(v))

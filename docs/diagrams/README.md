@@ -6,6 +6,7 @@
 
 | 図 | 中身 |
 |---|---|
+| [PLs プラグの切替](listener-toggle.html) | ステータスラインの PLs プラグ：起動時の表示、クリックでの開始・停止、使用中の確認 |
 | [セットアップの流れ](setup.html) / [構成](setup-architecture.html) | `setup.bat` と `install.py` がすること |
 | [専用 Maya の起動と終了](dedicated-launch.html) / [構成](dedicated-launch-architecture.html) | `maya_launch` から専用 Maya が使えるまで、閉じた後の片付け、応答しない時の強制終了、GPU メモリの受け渡し |
 | [ホストでビルドを回す](host-build.html) / [構成](host-build-architecture.html) | `host_build_start` から結果を読むまで |
