@@ -61,6 +61,8 @@
 
 音声から口・感情・瞬きのキーを作る **PLs Voice2Key** を、AI から操作できます（`plugins/voice2key.py`）。
 
+紹介動画: [日本語](https://youtu.be/OAKq6F4K1c0) ／ [English](https://youtu.be/CJkOiPvzfeo)
+
 - **人物登録**: 人物の作成、リグの namespace との結び付け、口・感情・瞬きのコントローラーの登録
 - **ポーズ登録**: AI がリグを動かして、あいうえお・子音・喜怒哀楽・瞬きのポーズを 1 つずつ登録する。値を直接渡すこともできる
 - **解析とキー**: 音源の解析、吹き出しの確認と修正、瞬きの生成、キー打ち、BaseAnimation への統合

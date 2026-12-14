@@ -4,6 +4,8 @@
 
 **PLs Voice2Key** は、音声から口（母音・子音）・感情・瞬きを解析して、Maya のリグにキーを打つツールです。PLsMayaMCP の `plugins/voice2key.py` を使うと、Voice2Key のパネルで人がする操作の多くを AI に任せられます。
 
+Voice2Key の紹介動画: [日本語](https://youtu.be/OAKq6F4K1c0) ／ [English](https://youtu.be/CJkOiPvzfeo)
+
 いちばんの用途は **人物登録** です。コントローラーの登録と、あいうえお・子音・喜怒哀楽・瞬きのポーズの登録を、AI がリグを見ながら進められます。
 
 - 必要なもの: Voice2Key（`plsVoice2Key` モジュール）が入った Maya。入っていない Maya では、`voice2key_status` が `installed: false` を返すだけです
