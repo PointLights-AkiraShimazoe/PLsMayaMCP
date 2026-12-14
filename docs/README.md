@@ -24,6 +24,7 @@
 | ページ | 内容 |
 |---|---|
 | [tools.md](tools.md) | ツール一覧（全 108 個）とプロファイル |
+| [voice2key.md](voice2key.md) | Voice2Key（音声から口・感情・瞬きのキー）を AI から使う |
 | [configuration.md](configuration.md) | 環境変数 |
 | [extending.md](extending.md) | コマンドの追加、承認済みスクリプト |
 | [troubleshooting.md](troubleshooting.md) | うまくいかない時、単体での確認、テスト |

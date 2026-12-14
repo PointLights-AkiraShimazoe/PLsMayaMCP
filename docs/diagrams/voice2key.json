@@ -1,0 +1,176 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Voice2Key：人物登録からキーまで",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/voice2key.html"
+  },
+  "lanes": [
+    {
+      "id": "reg",
+      "label": "人物登録"
+    },
+    {
+      "id": "key",
+      "label": "解析とキー"
+    },
+    {
+      "id": "refuse",
+      "label": "止める",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "status",
+    "create",
+    "ctl",
+    "pose",
+    "analyze",
+    "auto",
+    "merge"
+  ],
+  "nodes": [
+    {
+      "id": "status",
+      "lane": "reg",
+      "col": 0,
+      "type": "external",
+      "label": "voice2key_status",
+      "sublabel": "版・人物・音源",
+      "width": 165
+    },
+    {
+      "id": "create",
+      "lane": "reg",
+      "col": 1,
+      "type": "backend",
+      "label": "character_create",
+      "sublabel": "namespace を結ぶ",
+      "width": 165
+    },
+    {
+      "id": "ctl",
+      "lane": "reg",
+      "col": 2,
+      "type": "backend",
+      "label": "controllers_add",
+      "sublabel": "口・感情・瞬き",
+      "width": 165
+    },
+    {
+      "id": "pose",
+      "lane": "reg",
+      "col": 3,
+      "type": "backend",
+      "label": "pose_register",
+      "sublabel": "ラベルごとのポーズ",
+      "width": 165
+    },
+    {
+      "id": "analyze",
+      "lane": "key",
+      "col": 3,
+      "type": "backend",
+      "label": "analyze / event_set",
+      "sublabel": "解析・吹き出しを直す",
+      "width": 165
+    },
+    {
+      "id": "auto",
+      "lane": "key",
+      "col": 4,
+      "type": "backend",
+      "label": "auto_keys",
+      "sublabel": "感情→口→瞬き",
+      "width": 165
+    },
+    {
+      "id": "merge",
+      "lane": "key",
+      "col": 5,
+      "type": "messagebus",
+      "label": "live_merge",
+      "sublabel": "BaseAnimation へ",
+      "width": 165
+    },
+    {
+      "id": "ro",
+      "lane": "refuse",
+      "col": 2,
+      "type": "security",
+      "label": "止める",
+      "sublabel": "読み取り専用・ライセンス",
+      "width": 165
+    },
+    {
+      "id": "none",
+      "lane": "refuse",
+      "col": 0,
+      "type": "security",
+      "label": "答えるだけ",
+      "sublabel": "Voice2Key が未導入",
+      "width": 165
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "status",
+      "to": "create"
+    },
+    {
+      "id": "e2",
+      "from": "create",
+      "to": "ctl"
+    },
+    {
+      "id": "e3",
+      "from": "ctl",
+      "to": "pose"
+    },
+    {
+      "id": "e4",
+      "from": "pose",
+      "to": "analyze"
+    },
+    {
+      "id": "e7",
+      "from": "auto",
+      "to": "merge"
+    },
+    {
+      "id": "e8",
+      "from": "ctl",
+      "to": "ro"
+    },
+    {
+      "id": "e9",
+      "from": "status",
+      "to": "none"
+    },
+    {
+      "id": "e5",
+      "from": "analyze",
+      "to": "auto"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "AI に任せる所",
+      "items": [
+        "リグを動かしてポーズを 1 つずつ登録",
+        "解析の吹き出しを確かめて直す"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "戻せる",
+      "items": [
+        "登録の変更は Maya の Undo",
+        "キーと統合は 1 回の呼び出しが 1 回の Undo"
+      ]
+    }
+  ]
+}

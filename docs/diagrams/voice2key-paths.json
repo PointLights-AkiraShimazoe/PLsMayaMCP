@@ -1,0 +1,104 @@
+{
+  "package": "PLsMayaMCP Voice2Key",
+  "root": "",
+  "copy_mode": "relative",
+  "editor": "vscode",
+  "files": [
+    "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+    "docs/voice2key.md",
+    "tests/test_voice2key_plugin.py"
+  ],
+  "nodes": {
+    "call": {
+      "file": "",
+      "symbol": "外部 (maya_call)"
+    },
+    "ctrl": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 52,
+      "symbol": "def _ctrl()"
+    },
+    "guard": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 96,
+      "symbol": "def _licensed() / _writable()"
+    },
+    "reg": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 283,
+      "symbol": "def voice2key_character_create()"
+    },
+    "pose": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 431,
+      "symbol": "def voice2key_pose_register()"
+    },
+    "step": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 115,
+      "symbol": "def _step()"
+    },
+    "v2k": {
+      "file": "",
+      "symbol": "外部 (plsVoice2Key)"
+    },
+    "files": {
+      "file": "",
+      "symbol": "外部 (Voice2Key の保存先)"
+    },
+    "ana": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 572,
+      "symbol": "def voice2key_analyze()"
+    },
+    "keys": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 690,
+      "symbol": "def voice2key_auto_keys()"
+    },
+    "maya": {
+      "file": "",
+      "symbol": "外部 (maya.cmds)"
+    },
+    "status": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 221,
+      "symbol": "def voice2key_status()"
+    },
+    "create": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 283,
+      "symbol": "def voice2key_character_create()"
+    },
+    "ctl": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 340,
+      "symbol": "def voice2key_controllers_add()"
+    },
+    "analyze": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 572,
+      "symbol": "def voice2key_analyze()"
+    },
+    "auto": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 690,
+      "symbol": "def voice2key_auto_keys()"
+    },
+    "merge": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 731,
+      "symbol": "def voice2key_live_merge()"
+    },
+    "ro": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 102,
+      "symbol": "def _writable()"
+    },
+    "none": {
+      "file": "maya/scripts/plsmcp_maya/plugins/voice2key.py",
+      "line": 43,
+      "symbol": "def _v2k()"
+    }
+  }
+}

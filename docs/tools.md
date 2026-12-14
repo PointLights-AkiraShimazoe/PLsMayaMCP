@@ -258,6 +258,7 @@ Maya の外（Windows の上）で、設定ファイルに書いたビルドの�
 |---|---|---|
 | `ui_dock.py` | `ui_dock` / `ui_control_info` | パネルのドッキング操作と観察 |
 | `perf.py` | `perf_*` | Maya Profiler・Qt イベント・選択まわりの計測 |
+| `voice2key.py` | `voice2key_*` | PLs Voice2Key の人物登録・ポーズ登録・解析・キー（[voice2key.md](voice2key.md)） |
 
 呼び方の例:
 

@@ -10,6 +10,7 @@
 | [セットアップの流れ](setup.html) / [構成](setup-architecture.html) | `setup.bat` と `install.py` がすること |
 | [専用 Maya の起動と終了](dedicated-launch.html) / [構成](dedicated-launch-architecture.html) | `maya_launch` から専用 Maya が使えるまで、閉じた後の片付け、応答しない時の強制終了、GPU メモリの受け渡し |
 | [ホストでビルドを回す](host-build.html) / [構成](host-build-architecture.html) | `host_build_start` から結果を読むまで |
+| [Voice2Key の流れ](voice2key.html) / [構成](voice2key-architecture.html) | `plugins/voice2key.py`：人物登録・ポーズ登録から、解析・キー・統合まで |
 
 編集できる元の JSON は同じフォルダの `*.json`、図のカードとファイルの対応は `*-paths.json` です。Archify の画面の固定の文字は英語です。
 

@@ -2,6 +2,17 @@
 
 [← ドキュメント一覧](README.md)
 
+## 0.3.10（2026-12-14）
+
+PLs Voice2Key を AI から操作するコマンドを同梱した（`plugins/voice2key.py`、`maya_call` で呼ぶ）。説明は [voice2key.md](voice2key.md)。
+
+- 人物登録: `voice2key_character_create` / `voice2key_character_link` / `voice2key_character_select` / `voice2key_characters` / `voice2key_set_project`
+- コントローラーとポーズ: `voice2key_controllers_add` / `voice2key_controllers_remove` / `voice2key_rest_capture` / `voice2key_pose_register` / `voice2key_pose_apply` / `voice2key_pose_remove_slot` / `voice2key_options_set` / `voice2key_registration`
+- 解析とキー: `voice2key_analyze` / `voice2key_analysis_state` / `voice2key_events` / `voice2key_event_set` / `voice2key_blink_generate` / `voice2key_auto_keys` / `voice2key_live` / `voice2key_live_merge`
+- 状態: `voice2key_status` / `voice2key_open_panel`
+- 登録の変更は Voice2Key の取り消し（Maya の Undo）に載る。読み取り専用（版管理の共有フォルダ）の登録ファイルには、確認画面を出さずにエラーで止まる
+- Voice2Key が入っていない Maya でも読み込める（`voice2key_status` が `installed: false` を返す）
+
 ## 0.3.9（2026-12-04）
 
 Autodesk の公式 Maya MCP Server（Maya 2027.3 以降、テックプレビュー）と同じ PC で使う時の対応。

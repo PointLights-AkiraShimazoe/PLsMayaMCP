@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Voice2Key を AI から使う口の構成（0.3.10）",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/voice2key-architecture.html"
+  },
+  "components": [
+    {
+      "id": "call",
+      "type": "external",
+      "label": "maya_call",
+      "sublabel": "voice2key_* を呼ぶ",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "ctrl",
+      "type": "backend",
+      "label": "_ctrl()",
+      "sublabel": "未導入なら installed:false",
+      "pos": [
+        470,
+        60
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "_licensed() / _writable()",
+      "sublabel": "ライセンス・読み取り専用",
+      "pos": [
+        920,
+        60
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "reg",
+      "type": "backend",
+      "label": "character_* / controllers_*",
+      "sublabel": "人物とコントローラー",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "pose",
+      "type": "backend",
+      "label": "pose_register()",
+      "sublabel": "取り込み・値の指定・パターン",
+      "pos": [
+        470,
+        320
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "step",
+      "type": "backend",
+      "label": "_step()",
+      "sublabel": "Voice2Key の取り消しへ",
+      "pos": [
+        920,
+        320
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "v2k",
+      "type": "external",
+      "label": "plsVoice2Key",
+      "sublabel": "controller・keyer・presets",
+      "pos": [
+        1370,
+        320
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "preset/ ・ lib/",
+      "sublabel": "登録ファイル（保存先）",
+      "pos": [
+        1370,
+        60
+      ],
+      "size": [
+        270,
+        80
+      ]
+    },
+    {
+      "id": "ana",
+      "type": "backend",
+      "label": "analyze() / events",
+      "sublabel": "解析・吹き出しの修正",
+      "pos": [
+        40,
+        580
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "backend",
+      "label": "auto_keys() / live*",
+      "sublabel": "専用レイヤー・統合",
+      "pos": [
+        470,
+        580
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "maya",
+      "type": "external",
+      "label": "Maya のシーン",
+      "sublabel": "リグ・アニメーションレイヤー",
+      "pos": [
+        920,
+        580
+      ],
+      "size": [
+        270,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "call",
+      "to": "ctrl",
+      "label": "コマンド"
+    },
+    {
+      "id": "c2",
+      "from": "ctrl",
+      "to": "guard",
+      "label": "書く前"
+    },
+    {
+      "id": "c3",
+      "from": "call",
+      "to": "reg",
+      "label": "登録"
+    },
+    {
+      "id": "c4",
+      "from": "reg",
+      "to": "pose",
+      "label": "属性"
+    },
+    {
+      "id": "c5",
+      "from": "pose",
+      "to": "step",
+      "label": "変更"
+    },
+    {
+      "id": "c6",
+      "from": "step",
+      "to": "v2k",
+      "label": "preset_changed"
+    },
+    {
+      "id": "c7",
+      "from": "v2k",
+      "to": "files",
+      "label": "保存"
+    },
+    {
+      "id": "c8",
+      "from": "call",
+      "to": "ana",
+      "label": "解析"
+    },
+    {
+      "id": "c9",
+      "from": "ana",
+      "to": "keys",
+      "label": "吹き出し"
+    },
+    {
+      "id": "c10",
+      "from": "keys",
+      "to": "maya",
+      "label": "キー"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "0.3.10 の追加",
+      "items": [
+        "人物・コントローラー・ポーズの登録を AI に任せる",
+        "解析からキー・統合まで"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "既存作業の保全",
+      "items": [
+        "登録の変更は Undo で戻せる",
+        "読み取り専用の登録ファイルには書かない"
+      ]
+    }
+  ]
+}
