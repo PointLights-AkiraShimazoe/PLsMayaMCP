@@ -17,7 +17,7 @@ from . import handlers  # noqa: F401  (import でコマンド登録)
 from . import outputs
 from .listener import Listener, PROTOCOL_VERSION
 
-__version__ = "0.3.10"
+__version__ = "0.3.11"
 PORT_RANGE = (7890, 7899)       # ポート未指定の時はここから空きを探す（複数 Maya）
 
 _listener = None

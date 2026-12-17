@@ -1054,9 +1054,12 @@ if "system" in GROUPS:
     @mcp.tool(name=tool_name("host_build_list"), annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=True))
     async def host_build_list() -> dict[str, Any]:
         """Maya の外（Windows の上）で回せるビルドの一覧（名前・スクリプトのフルパス・説明・許している引数）。
-        一覧は設定ファイル（PLSMCP_HOST_BUILDS、無ければ <REPO>\\host_builds.json）で人が決める。"""
+        一覧は設定ファイルで人が決める。探す順: PLSMCP_HOST_BUILDS → 利用者ごとの置き場
+        （Windows: %LOCALAPPDATA%\\PLsTools\\PLsMayaMCP\\host_builds.json）→ <REPO>\\host_builds.json。"""
         builds, path = hostbuild.load_builds()
         return {"config": path, "config_exists": os.path.isfile(path),
+                "searched": [{"where": w, "path": p, "exists": os.path.isfile(p)}
+                             for w, p in hostbuild.config_candidates()],
                 "builds": [{"name": b["name"], "script": b["script"], "description": b["description"],
                             "args": b["args"], "script_exists": os.path.isfile(b["script"]),
                             "running": (hostbuild.running_job(b["name"]) or {}).get("job")} for b in builds.values()]}

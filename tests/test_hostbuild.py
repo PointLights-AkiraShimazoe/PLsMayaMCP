@@ -132,3 +132,27 @@ def test_maya_closed_flag(tmp_path, monkeypatch):
     monkeypatch.setenv("PLSMCP_HOST_BUILDS", str(cfg))
     b = hostbuild.load_builds()[0]
     assert b["img"]["maya_closed"] is False and b["bld"]["maya_closed"] is True
+
+
+def test_config_search_order(tmp_path, monkeypatch):
+    u"""0.3.11: 環境変数 → 利用者ごと → <REPO> の順。版を入れ直しても利用者ごとの一覧が読まれる。"""
+    from plsmaya_mcp import config, hostbuild
+    monkeypatch.delenv("PLSMCP_HOST_BUILDS", raising=False)
+    user = tmp_path / "user"
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    monkeypatch.setattr(config, "REPO_ROOT", str(repo))
+    monkeypatch.setattr(hostbuild, "user_config_path", lambda: str(user / "host_builds.json"))
+    # どれも無い: 利用者ごとの場所を返す（そこに作れば読まれる）
+    assert hostbuild.config_path() == str(user / "host_builds.json")
+    # <REPO> だけある: <REPO> を読む（今までどおり）
+    (repo / "host_builds.json").write_text('{"builds": []}', encoding="utf-8")
+    assert hostbuild.config_path() == str(repo / "host_builds.json")
+    # 利用者ごとの物があれば、そちらが先
+    user.mkdir()
+    (user / "host_builds.json").write_text('{"builds": []}', encoding="utf-8")
+    assert hostbuild.config_path() == str(user / "host_builds.json")
+    # 環境変数は、ファイルが無くても最優先（他は探さない）
+    monkeypatch.setenv("PLSMCP_HOST_BUILDS", str(tmp_path / "none.json"))
+    assert hostbuild.config_path() == str(tmp_path / "none.json")
+    assert [w for w, _ in hostbuild.config_candidates()] == ["env", "user", "repo"]

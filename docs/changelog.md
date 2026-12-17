@@ -2,6 +2,11 @@
 
 [← ドキュメント一覧](README.md)
 
+## 0.3.11（2026-12-18）
+
+- `host_build_*` の一覧（`host_builds.json`）を探す場所に、利用者ごとの置き場を足した。探す順は `PLSMCP_HOST_BUILDS` → 利用者ごとの置き場（Windows: `%LOCALAPPDATA%\PLsTools\PLsMayaMCP\host_builds.json`）→ `<REPO>\host_builds.json`。PLsMayaMCP を版ごとのフォルダへ入れ直すと `<REPO>` が変わり、一覧が空になっていた
+- `host_build_list` が、探した場所と有無（`searched`）も返す
+
 ## 0.3.10（2026-12-14）
 
 PLs Voice2Key を AI から操作するコマンドを同梱した（`plugins/voice2key.py`、`maya_call` で呼ぶ）。説明は [voice2key.md](voice2key.md)。

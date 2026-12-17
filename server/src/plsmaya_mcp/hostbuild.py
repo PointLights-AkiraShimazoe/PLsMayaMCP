@@ -2,7 +2,10 @@
 u"""ホストでビルドを回す口（0.3.8）。
 
 Maya の外（Windows の上）で、設定ファイルに書いたビルドのスクリプトだけを回す。
-- 設定ファイル: 環境変数 PLSMCP_HOST_BUILDS、無ければ <REPO>\\host_builds.json（人が中を見て決める）
+- 設定ファイル（人が中を見て決める）: 環境変数 PLSMCP_HOST_BUILDS、
+  無ければ利用者ごとの置き場（Windows: %LOCALAPPDATA%\\PLsTools\\PLsMayaMCP\\host_builds.json）、
+  それも無ければ <REPO>\\host_builds.json。
+  0.3.11: 版ごとのフォルダへ入れ直しても一覧が消えないよう、利用者ごとの置き場を足した
 - 回し方: powershell -NoProfile -ExecutionPolicy Bypass -File "<スクリプト>" <許した引数>
   作業フォルダはスクリプトのフォルダ。窓を出さず、標準入力は空。
 - 1 回の呼び出しで待たない。見張り役（このモジュールを python -m で起動）が子のプロセスを回し、
@@ -27,8 +30,36 @@ NEW_GROUP = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
 BREAKAWAY = 0x01000000      # CREATE_BREAKAWAY_FROM_JOB
 
 
+def user_config_path():
+    u"""利用者ごとの設定ファイルの場所（版を入れ直しても変わらない）。"""
+    base = os.environ.get("LOCALAPPDATA") if os.name == "nt" else None
+    if base:
+        return os.path.join(base, "PLsTools", "PLsMayaMCP", "host_builds.json")
+    xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.join(xdg, "plsmaya-mcp", "host_builds.json")
+
+
+def config_candidates():
+    u"""設定ファイルを探す順（環境変数 → 利用者ごと → <REPO>）。"""
+    out = []
+    env = os.environ.get("PLSMCP_HOST_BUILDS")
+    if env:
+        out.append(("env", env))
+    out.append(("user", user_config_path()))
+    out.append(("repo", os.path.join(config.REPO_ROOT, "host_builds.json")))
+    return out
+
+
 def config_path():
-    return os.environ.get("PLSMCP_HOST_BUILDS") or os.path.join(config.REPO_ROOT, "host_builds.json")
+    u"""読む設定ファイル。環境変数があればそれ（無くても他は探さない）、無ければ最初に見つかった物。
+    どれも無ければ利用者ごとの場所を返す（そこに作れば読まれる）。"""
+    cands = config_candidates()
+    if cands[0][0] == "env":
+        return cands[0][1]
+    for _, p in cands:
+        if os.path.isfile(p):
+            return p
+    return user_config_path()
 
 
 def log_dir():

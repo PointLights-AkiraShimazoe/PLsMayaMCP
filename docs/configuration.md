@@ -33,7 +33,7 @@
 | `PLSMCP_MAYA_UI_LANGUAGE` | en_US | 専用 Maya の UI 言語 |
 | `PLSMCP_VP2_DEVICE` | 自動 | 専用 Maya のビューポートの描画デバイス |
 | `PLSMCP_GPU_MEMORY_MB` | 自動 | 専用 Maya に渡す GPU メモリ（MB）。未指定なら PC の GPU の専用メモリを測って `MAYA_OGS_GPU_MINIMUM_MEMORY` に渡す。`0` / `off` で渡さない（[multi-maya.md](multi-maya.md#テクスチャが縮まない)） |
-| `PLSMCP_HOST_BUILDS` | `<REPO>\host_builds.json` | `host_build_*` で回してよいビルドの一覧（[tools.md](tools.md#ホストでビルドを回すsystem)）。`host_builds.example.json` をコピーして作る |
+| `PLSMCP_HOST_BUILDS` | 利用者ごとの置き場、無ければ `<REPO>\host_builds.json` | `host_build_*` で回してよいビルドの一覧（[tools.md](tools.md#ホストでビルドを回すsystem)）。`host_builds.example.json` をコピーして作る。利用者ごとの置き場は Windows では `%LOCALAPPDATA%\PLsTools\PLsMayaMCP\host_builds.json`（PLsMayaMCP を入れ直しても消えない） |
 | `PLSMCP_DEDICATED_OFFICIAL_MCP` | off | 専用 Maya で Autodesk の公式 Maya MCP Server（2027.3 以降）を止めるか。`off` = 止める、`keep` = 人のプリファレンスのまま（[multi-maya.md](multi-maya.md#公式の-maya-mcp-server-と一緒に使う)） |
 | `PLSMCP_HOST_BUILD_LOGS` | `<REPO>\_host_build_logs` | `host_build_*` のログと job の置き場 |
 | `PLSMCP_DEDICATED_APP_ROOT` | `<REPO>\_dedicated_maya_app` | 専用 Maya のプリファレンス（写し）の置き場 |
